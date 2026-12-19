@@ -246,7 +246,7 @@ async function run(ph){
       else note(0,0,'square',.03,.05)}
     if(p.left!=null)V.left=p.left;if(p.sc!=null)sync(p);
   }}
-function sync(p){if(p&&p.sc!=null){V.sc=p.sc;V.rem=p.rem;V.tilt=p.tilt;V.charge=p.charge;if(p.st!=null){V.st=p.st;V.eg=p.eg}}hud();
+function sync(p){if(p&&p.sc!=null){if(p.tilt>V.tilt)gainFx(p.tilt);V.sc=p.sc;V.rem=p.rem;V.tilt=p.tilt;V.charge=p.charge;if(p.st!=null){V.st=p.st;V.eg=p.eg}}hud();
   const b=(prog.best||{}).sc||0;if(S&&S.D.endless&&!recSaid&&b&&V.sc>b){recSaid=true;say('Yeni rekor!',2,N>>1,44,'#ffd23f');[0,4,7,12].forEach((i,j)=>note(i,j*.07,'triangle',.12,.3))}}
 
 /* ---------- Ekran bilgileri ---------- */
@@ -276,9 +276,11 @@ function hud(){
   $('score').textContent=fmt(V.sc);$('gold').innerHTML=coin(15)+fmt(prog.coin);
   $('bHam').className='bo'+(ham?' on':'')+(prog.coin<PRICE.ham?' no':'');$('bShf').className='bo'+(prog.coin<PRICE.shf?' no':'');
   V.rem.forEach((n,i)=>{const e=$('g'+i);if(!e)return;e.textContent=n?n:'✓';e.parentNode.classList.toggle('ok',!n)});
-  [...$('pips').querySelectorAll('i')].forEach((e,i)=>{e.className=i<V.tilt?'on':'';e.firstChild.style.height=i<V.tilt?'100%':i===V.tilt?V.charge/R.TEVERY*100+'%':'0'});
+  [...$('pDots').children].forEach((e,i)=>e.classList.toggle('on',i<V.tilt));$('pDots').setAttribute('aria-label',`Çevirme hakkı: ${V.tilt}/${R.MAXT}`);
+  const tb=$('tBar'),full=V.tilt>=R.MAXT,pc=full?100:Math.round(V.charge/R.TEVERY*100);
+  if(!barLock){tb.firstChild.style.width=pc+'%';tb.classList.toggle('full',full);tb.setAttribute('aria-valuenow',pc)}
   const stuck=!S.over&&!busy&&!R.moves(S.g,S.cur).length;
-  for(const b of['bL','bR']){$(b).className=V.tilt?(stuck?'need':''):'off';$(b).setAttribute('aria-disabled',!V.tilt)}}
+  for(const b of['bL','bR']){const e=$(b);e.classList.toggle('off',!V.tilt);e.classList.toggle('need',!!V.tilt&&stuck);e.setAttribute('aria-disabled',!V.tilt)}}
 const fromS=()=>({g:S.g,M:S.M,sc:S.score,rem:R.rem(S),tilt:S.tilt,charge:S.charge,left:S.D.moves-S.used,st:S.stage,eg:S.eGot});
 let recSaid=false;
 
@@ -293,7 +295,16 @@ async function tiltIt(d){
   if(busy||!S||S.over)return;
   if(!S.tilt){msg('Çevirme hakkın yok. Taş patlattıkça dolar.',1600);return}
   busy=true;const ph=R.tilt(S,d);V.tilt=S.tilt;hud();await run(ph);finish()}
-function finish(){busy=false;Object.assign(V,fromS());hud();drawNext();idle();if(S.D.endless)save('endless',S.over?null:S);if(S.over)end()}
+// Yeni çevirme hakkı: çubuk dolup parlar, yuva büyür, çevirme düğmeleri ışıldar. Hiçbir şeyi engellemez.
+let barLock=false,barT;
+function gainFx(n){
+  const tb=$('tBar'),dot=$('pDots').children[Math.min(n,R.MAXT)-1];
+  barLock=true;clearTimeout(barT);tb.firstChild.style.width='100%';
+  for(const e of[tb,dot,$('bL'),$('bR')]){if(!e)continue;const c=e===tb?'gain':e===dot?'new':'glow';e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}
+  barT=setTimeout(()=>{barLock=false;tb.classList.add('nt');tb.classList.remove('gain');hud();requestAnimationFrame(()=>requestAnimationFrame(()=>tb.classList.remove('nt')))},calm?0:700);
+  setTimeout(()=>{dot&&dot.classList.remove('new');$('bL').classList.remove('glow');$('bR').classList.remove('glow')},1400);
+  say('+1 çevirme hakkı',.6,N>>1,30,'#8fe9ee');[4,7,11].forEach((i,j)=>note(i,j*.06,'sine',.1,.3));buzz([15,40,15])}
+function finish(){busy=false;if(S.tilt>V.tilt)gainFx(S.tilt);Object.assign(V,fromS());hud();drawNext();idle();if(S.D.endless)save('endless',S.over?null:S);if(S.over)end()}
 const rot=()=>{if(busy||!S||S.over)return;S.cur=R.spin(S.cur);S.col=Math.min(S.col,N-pw(S.cur));note(1,0,'sine',.07,.08);hover=true};
 const move=d=>{if(!S)return;hover=true;S.col=Math.max(0,Math.min(N-pw(S.cur),S.col+d))};
 async function end(){
@@ -332,7 +343,7 @@ function toggleHam(){if(busy||!S||S.over)return;if(!ham&&prog.coin<PRICE.ham){ms
   ham=!ham;hamCell=null;hud();ham?msg('Kırmak istediğin taşa dokun. Vazgeçmek için çekice yeniden bas.'):idle()}
 function start(L){begin(R.newGame(L))}
 function begin(s){
-  ham=false;hamCell=null;recSaid=false;S=s;V=fromS();busy=false;px=S.col;ang=0;parts=[];pops=[];off.clear();scl.clear();
+  barLock=false;clearTimeout(barT);ham=false;hamCell=null;recSaid=false;S=s;V=fromS();busy=false;px=S.col;ang=0;parts=[];pops=[];off.clear();scl.clear();
   $('map').hidden=true;$('app').hidden=false;goalsUI();size();hud();drawNext();idle();cv.focus({preventScroll:true})}
 
 /* ---------- Harita ---------- */

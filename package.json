@@ -1,6 +1,6 @@
 {
   "name": "devril",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Çini desenli, 100 bölümlük blok ve renk eşleştirme bulmacası",
   "scripts": {
     "build": "node tools/build.mjs",
