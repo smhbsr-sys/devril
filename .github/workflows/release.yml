@@ -1,0 +1,47 @@
+# Bir sürüm etiketi (ör. v1.0.0) gönderilince ya da Actions sekmesinden elle başlatılınca:
+# testleri çalıştırır, oyunu derler, Android APK'sını üretir ve hepsini Releases sayfasına koyar.
+name: Sürüm
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  surum:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - name: Android uygulaması
+        run: |
+          npx cap sync android
+          cd android && ./gradlew assembleDebug --no-daemon
+      - name: Dosyaları topla
+        run: |
+          mkdir out
+          cp dist/devril.html out/Devril.html
+          (cd dist/web && zip -qr ../../out/Devril-web.zip .)
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/Devril.apk
+          ls -la out
+      - name: Releases sayfasına koy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then TAG="$GITHUB_REF_NAME"; else TAG="v$(node -p "require('./package.json').version")"; fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber
+          else
+            gh release create "$TAG" out/* --title "Devril $TAG" --notes-file .github/release-notes.md --target "$GITHUB_SHA"
+          fi

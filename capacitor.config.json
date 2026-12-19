@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.smhbsrsys.devril",
+  "appName": "Devril",
+  "webDir": "dist/web",
+  "android": { "backgroundColor": "#1c3fa8" }
+}

@@ -2,22 +2,33 @@
 
 Çini desenli, 100 bölümlük bir blok ve renk eşleştirme bulmacası. Taşları 9x9 tepsiye bırak, aynı desenden dördünü birleştirip patlat, tepsiyi çevirerek zincir kur ve sınırlı hamlede bölüm hedeflerini tamamla.
 
-## Oynamak
+## İndir ve oyna
 
-`index.html` dosyasını bir tarayıcıda (Chrome, Edge, Safari, Firefox) aç. Kurulum gerekmez; oyun tek dosyadır.
+Hazır dosyalar **[Releases](../../releases/latest)** sayfasında:
 
-GitHub Pages açıksa oyun şu adreste oynanır: `https://smhbsr-sys.github.io/devril/`
+| Dosya | Ne için |
+|---|---|
+| `Devril.apk` | Android telefona kurulan uygulama |
+| `Devril.html` | Bilgisayarda çift tıklayıp tarayıcıda oyna; internet gerekmez |
+| `Devril-web.zip` | Kendi sitene koyacağın, telefona kurulabilen sürüm (PWA) |
 
-## Kurallar
+- **Android:** `Devril.apk`'yı telefonda indirip aç. "Bilinmeyen kaynaklardan yükleme" izni istenirse ver.
+- **iPhone:** iPhone dosyadan uygulama kurmaz. Depo herkese açıksa oyun `https://smhbsr-sys.github.io/devril/` adresinde yayında olur; Safari'de açıp **Paylaş → Ana Ekrana Ekle** ile uygulama gibi kur. İlk açılıştan sonra internetsiz de çalışır.
 
-- **Bırak:** Taşı sütunun üstüne sürükleyip bırak.
-- **Birleştir:** Yan yana 4 aynı desen patlar. 6 ve fazlası nazar boncuğu doğurur.
-- **Çevir:** Tepsiyi sağa ya da sola yatır; taşlar yeni zemine düşer. Hak, taş patlattıkça dolar.
-- **Yıldız:** Hedefleri az hamlede bitirirsen 3 yıldıza kadar alırsın.
+## Oyun
 
-Klavye: ok tuşları ile taşı, yukarı ok ile döndür, boşluk ile bırak, Q ve E ile tepsiyi çevir.
+- **Bırak:** Taşı sütunun üstüne sürükleyip bırak. Hamle sayısı sınırlı.
+- **Birleştir:** Yan yana 4 aynı desen patlar.
+- **Çevir:** Tepsiyi sağa ya da sola yatır; taşlar yeni zemine düşer. Hamle saymaz; hak, taş patlattıkça dolar.
+- **Yıldız:** Hedefleri az hamlede bitirirsen 3 yıldıza kadar alırsın. Bölüm bitince artan hamleler özel taşa dönüşüp patlar.
 
-## Engeller
+| Özel taş | Nasıl oluşur | Ne yapar |
+|---|---|---|
+| Kandil | 5 taşlık eşleşme | Çevresindeki 3x3 alanı temizler |
+| Nazar | 6 taşlık eşleşme | Satırını ve sütununu temizler |
+| Mühür | 7 ve fazlası | Yanında patlayan desenin tepsideki bütün taşlarını siler |
+
+Güçlendiriciler bölüm kazandıkça gelen altınla alınır: **çekiç** (30) bir taşı kırar, **karıştır** (40) desenleri yeniden dağıtır, **+5 hamle** (60) hamle bitince çıkar.
 
 | Bölüm | Engel | Ne yapar |
 |---|---|---|
@@ -29,16 +40,73 @@ Klavye: ok tuşları ile taşı, yukarı ok ile döndür, boşluk ile bırak, Q 
 | 51 | Fitilli taş | Sayaç sıfıra inmeden eşleşmeye katılmalı |
 | 61 | Rüzgâr | Birkaç hamlede bir tepsiyi kendiliğinden çevirir |
 
-## Kod
+Klavye: ok tuşları ile taşı, yukarı ok ile döndür, boşluk ile bırak, Q ve E ile tepsiyi çevir.
 
-Oyun kuralları `index.html` içinde `/*RULES*/` ile `/*END*/` arasındadır ve ekrandan bağımsızdır. Her bölümün hamle sınırı ve yıldız eşikleri, bölümler bir botla oynatılarak hesaplanmış ve `CAL` dizisine yazılmıştır.
+## Proje yapısı
 
-İlerleme ve altın tarayıcının yerel deposunda (`localStorage`) tutulur.
+```
+src/
+  index.html     sayfa iskeleti
+  style.css      görünüm ve yerel yazı tipleri
+  rules.js       oyun kuralları, 100 bölümün üretimi ve hamle sınırları (CAL); ekrandan bağımsız
+  game.js        çizim, animasyon, harita, pencereler, ses ve girdi
+  fonts/         Lalezar ve Nunito Sans (internet olmadan çalışsın diye)
+  icons/         uygulama simgeleri
+tools/
+  build.mjs      src/'den dist/devril.html (tek dosya) ve dist/web/ (PWA) üretir
+  calibrate.js   bölümleri botla oynatıp hamle sınırlarını hesaplar
+tests/
+  rules.test.js  kural testleri
+  browser.mjs    derlenmiş oyunu Chrome'da oynatan test
+android/         Capacitor ile Android uygulaması
+.github/workflows/
+  release.yml    sürüm etiketiyle APK ve dosyaları üretip Releases'e koyar
+  pages.yml      oyunu GitHub Pages'e koyar (depo herkese açıksa)
+```
 
-## Özel taşlar ve güçlendiriciler
+Bütün görseller kodla çizilir; ayrı resim ya da ses dosyası yoktur. İlerleme ve altın tarayıcının yerel deposunda (`localStorage`) tutulur.
 
-- **Kandil (5 taş):** çevresindeki 3x3 alanı temizler.
-- **Nazar (6 taş):** satırını ve sütununu temizler.
-- **Mühür (7+ taş):** yanında patlayan desenin bütün taşlarını siler.
-- **Çekiç (30 altın), Karıştır (40 altın), +5 hamle (60 altın).** Altın bölüm kazandıkça gelir.
-- Bölüm bitince artan hamleler özel taşa dönüşüp patlar.
+## Geliştirme
+
+Node.js 24 gerekir.
+
+```sh
+npm install
+npm run build            # dist/devril.html ve dist/web/
+npm test                 # kural testleri
+npm run test:browser     # Chrome ile oyun testi (CHROME=/chrome/yolu ile yol verilebilir)
+```
+
+`dist/devril.html` dosyasını tarayıcıda açarak değişikliklerini dene.
+
+### Bölüm dengesi
+
+Kurallarda ya da bölüm üretiminde bir şey değiştirirsen hamle sınırlarını yeniden hesapla:
+
+```sh
+node tools/calibrate.js                        # sonuçları göster
+node tools/calibrate.js --write                # src/rules.js içindeki CAL dizisine yaz
+node tools/calibrate.js --only 19,70 --variants 14 --write   # yalnızca bazı bölümler
+```
+
+Bot her bölümü 24 kez oynar. Hamle sınırı, botun 1. bölümde yaklaşık %97, 100. bölümde %60 kazanacağı şekilde, insan oyuncu için biraz pay bırakılarak seçilir. Bot güçlendirici kullanmaz.
+
+### Android
+
+Android Studio ya da Android SDK ve Java 21 gerekir.
+
+```sh
+npm run android:apk      # android/app/build/outputs/apk/debug/app-debug.apk
+npx cap open android     # Android Studio'da aç
+```
+
+Releases'teki APK hata ayıklama (debug) anahtarıyla imzalıdır; telefona elle kurmak için yeterlidir. Google Play'e yüklemek için kendi imza anahtarınla `bundleRelease` üretmen gerekir.
+
+## Yeni sürüm çıkarmak
+
+1. `package.json` içindeki `version` değerini artır (ör. `1.1.0`). Android'de de görünmesi için `android/app/build.gradle` içindeki `versionCode` ve `versionName` değerlerini güncelle.
+2. Değişiklikleri gönder ve etiket koy:
+   ```sh
+   git tag v1.1.0 && git push origin main v1.1.0
+   ```
+3. **Actions** sekmesindeki **Sürüm** işi birkaç dakikada APK'yı ve diğer dosyaları üretip Releases'e koyar. Bu iş Actions sekmesinden elle de başlatılabilir.

@@ -1,0 +1,33 @@
+{
+  "name": "devril",
+  "version": "1.0.0",
+  "description": "Çini desenli, 100 bölümlük blok ve renk eşleştirme bulmacası",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/rules.test.js",
+    "test:browser": "node tests/browser.mjs",
+    "calibrate": "node tools/calibrate.js",
+    "android:sync": "npm run build && npx cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/smhbsr-sys/devril.git"
+  },
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://github.com/smhbsr-sys/devril/issues"
+  },
+  "homepage": "https://github.com/smhbsr-sys/devril#readme",
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "@fontsource/lalezar": "^5.3.1",
+    "@fontsource/nunito-sans": "^5.3.1",
+    "playwright-core": "^1.66.1"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "private": true
+}
