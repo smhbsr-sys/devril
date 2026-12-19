@@ -50,3 +50,22 @@ test('kutlama artan hamleleri özel taşa çevirip patlatır',()=>{
 
 test('tepsiyi çevirmek hamle saymaz ve hak harcar',()=>{
   const S=R.newGame(5);S.tilt=1;const u=S.used;R.tilt(S,1);assert.equal(S.used,u);assert.equal(S.tilt>=0,true)});
+
+test('sonsuz oyun hiç kazanılmaz, seviye atlar ve tepsi dolunca biter',()=>{
+  const S=R.newEndless();assert.equal(R.done(S),false);
+  let n=0;while(!S.over&&n++<2000){
+    const m=R.moves(S.g,S.cur);
+    if(!m.length){if(!R.tilt(S,1))break;continue}
+    // basit oyuncu: en alçak sütuna bırak
+    let best=null;for(let c=0;c+R.pw(S.cur)<=9;c++)if(R.land(S.g,S.cur,c)&&(best==null||R.free(S.g,c)>R.free(S.g,best)))best=c;
+    if(best==null){S.cur=R.spin(S.cur);continue}
+    S.col=best;R.place(S)}
+  assert.equal(S.won,false);assert.equal(S.over,true);assert.equal(S.why,'full');
+  assert.ok(JSON.parse(JSON.stringify(S)).D.moves>1e6,'kayıt sonrası hamle sınırı bozuluyor')});
+
+test('sonsuz oyunda seviye atlayınca kayalar kırılır ve çevirme hakkı gelir',()=>{
+  const S=R.newEndless();S.g[8][0]=R.mk(R.STONE,{hp:2});S.tilt=0;S.eGot=999;
+  const ph=R.place(S);
+  assert.ok(S.stage>=2);assert.ok(S.tilt>=1);
+  assert.equal(S.g.flat().filter(t=>t&&t.k===R.STONE).length,0);
+  assert.ok(ph.some(p=>p.t==='stage'))});

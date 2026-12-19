@@ -21,6 +21,8 @@
 <button class="ic" id="mHelp" aria-label="Nasıl oynanır"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8 8.5a4 4 0 1 1 5.6 3.7c-1.1.5-1.6 1.2-1.6 2.3M12 19.5v.01"/></svg></button>
 <button class="ic snd" aria-label="Ses" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></header>
 <div id="chaps"><div class="ch"><h2>Oyun burada açılmıyor</h2><p style="margin-top:8px">Bu önizleme oyunu çalıştıramaz. Oyunu Claude uygulamasında ya da tarayıcıda (Safari, Chrome) aç.</p></div></div>
+</div>
+<button id="mEnd" class="endb"><b>Sonsuz oyun</b><span id="mRec"></span></button>
 </div></section>
 
 <div id="app" hidden>
@@ -31,7 +33,7 @@
 <button class="ic" id="bHelp" aria-label="Nasıl oynanır"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8 8.5a4 4 0 1 1 5.6 3.7c-1.1.5-1.6 1.2-1.6 2.3M12 19.5v.01"/></svg></button>
 <button class="ic" id="bNew" aria-label="Bölümü baştan başlat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 3v4.5H15"/></svg></button>
 </header>
-<div id="hud"><div class="mv" id="mvB"><span>Hamle</span><b id="left">0</b></div><div id="goals" aria-label="Hedefler"></div><div id="nx">Sıradaki<canvas id="next"></canvas></div></div>
+<div id="hud"><div class="mv" id="mvB"><span id="mvL">Hamle</span><b id="left">0</b></div><div id="goals" aria-label="Hedefler"></div><div id="nx">Sıradaki<canvas id="next"></canvas></div></div>
 <div id="stage"><canvas id="cv" tabindex="0" role="application" aria-label="Oyun tepsisi. Sol ve sağ ok taşır, yukarı ok döndürür, boşluk bırakır, Q ve E tepsiyi çevirir."></canvas></div>
 <div id="msg" aria-live="polite"></div>
 <div id="row"><div class="sc"><span>Puan <b id="score">0</b></span><span id="gold"></span></div>

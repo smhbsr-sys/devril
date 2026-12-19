@@ -231,6 +231,7 @@ async function run(ph){
       const ids=p.cells.map(q=>q[2]);await tween(220,q=>ids.forEach(i=>scl.set(i,1+.3*Math.sin(q*Math.PI))));scl.clear();
       V.g=p.g;for(const [r,c] of p.cells){burst(r,c,CUP,14);say('+150',r-.6,c,30,'#f6c445')}
       [4,7,9].forEach((i,j)=>note(i,j*.07,'sine',.15,.35));sync(p);await wait(120)}
+    else if(p.t==='stage'){say('Seviye '+p.n,3,N>>1,58,'#ffd23f');[0,2,4,5,7].forEach((i,j)=>note(i,j*.08,'triangle',.14,.4));if(!calm)for(let i=0;i<N;i++)burst(0,i,i%5);sync(p);await wait(450)}
     else if(p.t==='spark'){V.g=p.g;const [r,c,id]=p.cell;scl.set(id,0);burst(r,c,2,8);note(Math.min(10,p.i));
       await tween(130,q=>scl.set(id,q<.6?q/.6*1.35:1.35-(q-.6)/.4*.35));scl.clear()}
     else if(p.t==='shuffle'){const ids=p.g0.flat().filter(t=>t&&t.k<5&&!t.ice).map(t=>t.id);let sw=false;note(2,0,'sine',.1,.2);note(5,.1,'sine',.1,.2);
@@ -245,7 +246,8 @@ async function run(ph){
       else note(0,0,'square',.03,.05)}
     if(p.left!=null)V.left=p.left;if(p.sc!=null)sync(p);
   }}
-function sync(p){if(p&&p.sc!=null){V.sc=p.sc;V.rem=p.rem;V.tilt=p.tilt;V.charge=p.charge}hud()}
+function sync(p){if(p&&p.sc!=null){V.sc=p.sc;V.rem=p.rem;V.tilt=p.tilt;V.charge=p.charge;if(p.st!=null){V.st=p.st;V.eg=p.eg}}hud();
+  const b=(prog.best||{}).sc||0;if(S&&S.D.endless&&!recSaid&&b&&V.sc>b){recSaid=true;say('Yeni rekor!',2,N>>1,44,'#ffd23f');[0,4,7,12].forEach((i,j)=>note(i,j*.07,'triangle',.12,.3))}}
 
 /* ---------- Ekran bilgileri ---------- */
 let msgT;
@@ -262,18 +264,23 @@ function idle(){
   msg(a.join(' · '))}
 function goalsUI(){
   const el=$('goals');el.innerHTML='';
+  if(S.D.endless){el.innerHTML='<div class="eb2"><span id="eTx"></span><div class="bar"><i id="eBar"></i></div></div>';return}
   S.D.goals.forEach((q,i)=>{const d=document.createElement('div');d.className='gl';d.title=gText(q);d.append(ico(gIcon(q),30));const b=document.createElement('span');b.id='g'+i;d.append(b);el.append(d)})}
 function hud(){
   if(!S)return;
-  $('lvT').textContent='Bölüm '+S.L;$('lvC').textContent=R.CHN[S.D.ch];
-  $('left').textContent=V.left;$('mvB').classList.toggle('low',V.left<=5);
+  const E=S.D.endless;$('boost').hidden=E;$('mvL').textContent=E?'Seviye':'Hamle';
+  $('lvT').textContent=E?'Sonsuz':'Bölüm '+S.L;$('lvC').textContent=E?'Rekorunu kır':R.CHN[S.D.ch];
+  $('left').textContent=E?V.st:V.left;$('mvB').classList.toggle('low',!E&&V.left<=5);
+  if(E&&$('eBar')){const G=R.eGoal(V.st),b=(prog.best||{}).sc||0;$('eBar').style.width=Math.min(100,V.eg/G*100)+'%';
+    $('eTx').textContent=`Sonraki seviye ${Math.min(V.eg,G)}/${G}`+(b?` · Rekor ${fmt(Math.max(b,V.sc))}`:'')}
   $('score').textContent=fmt(V.sc);$('gold').innerHTML=coin(15)+fmt(prog.coin);
   $('bHam').className='bo'+(ham?' on':'')+(prog.coin<PRICE.ham?' no':'');$('bShf').className='bo'+(prog.coin<PRICE.shf?' no':'');
   V.rem.forEach((n,i)=>{const e=$('g'+i);if(!e)return;e.textContent=n?n:'✓';e.parentNode.classList.toggle('ok',!n)});
   [...$('pips').querySelectorAll('i')].forEach((e,i)=>{e.className=i<V.tilt?'on':'';e.firstChild.style.height=i<V.tilt?'100%':i===V.tilt?V.charge/R.TEVERY*100+'%':'0'});
   const stuck=!S.over&&!busy&&!R.moves(S.g,S.cur).length;
   for(const b of['bL','bR']){$(b).className=V.tilt?(stuck?'need':''):'off';$(b).setAttribute('aria-disabled',!V.tilt)}}
-const fromS=()=>({g:S.g,M:S.M,sc:S.score,rem:R.rem(S),tilt:S.tilt,charge:S.charge,left:S.D.moves-S.used});
+const fromS=()=>({g:S.g,M:S.M,sc:S.score,rem:R.rem(S),tilt:S.tilt,charge:S.charge,left:S.D.moves-S.used,st:S.stage,eg:S.eGot});
+let recSaid=false;
 
 /* ---------- Oyun akışı ---------- */
 async function play(){
@@ -286,11 +293,18 @@ async function tiltIt(d){
   if(busy||!S||S.over)return;
   if(!S.tilt){msg('Çevirme hakkın yok. Taş patlattıkça dolar.',1600);return}
   busy=true;const ph=R.tilt(S,d);V.tilt=S.tilt;hud();await run(ph);finish()}
-function finish(){busy=false;Object.assign(V,fromS());hud();drawNext();idle();if(S.over)end()}
+function finish(){busy=false;Object.assign(V,fromS());hud();drawNext();idle();if(S.D.endless)save('endless',S.over?null:S);if(S.over)end()}
 const rot=()=>{if(busy||!S||S.over)return;S.cur=R.spin(S.cur);S.col=Math.min(S.col,N-pw(S.cur));note(1,0,'sine',.07,.08);hover=true};
 const move=d=>{if(!S)return;hover=true;S.col=Math.max(0,Math.min(N-pw(S.cur),S.col+d))};
 async function end(){
   const L=S.L;
+  if(S.D.endless){
+    const best=prog.best||{sc:0,st:0},rec=S.score>best.sc,gain=Math.min(60,Math.floor(S.score/500));
+    if(rec)prog.best={sc:S.score,st:S.stage};prog.coin+=gain;save('prog',prog);save('endless',null);hud();
+    (rec?[0,4,7,12]:[5,4,2,0]).forEach((i,j)=>note(i,j*.14,'triangle',.14,.4));
+    open(`<h2 id="dT">${rec?'Yeni rekor!':'Tepsi doldu'}</h2><div class="n" style="text-align:center">${fmt(S.score)}</div>
+      <p style="text-align:center">Seviye ${S.stage}, ${S.used} hamle${S.chain>1?', en uzun zincir '+S.chain:''}.${!rec?'<br>Rekorun '+fmt(best.sc)+'.':''}</p>${gain?`<p class="gain">${coin(22)}+${gain} altın</p>`:''}`,
+      [['Tekrar oyna',()=>begin(R.newEndless())],['Haritaya dön',showMap,1]]);return}
   if(S.won){
     busy=true;const st=R.stars(S);[0,4,7,12].forEach((i,j)=>note(i,j*.09,'triangle',.15,.4));say('Tamam!',3,N>>1,64,'#ffd23f');await wait(700);
     if(S.D.moves>S.used){msg('Kutlama! Artan hamleler patlıyor');spd=.55;await run(R.celebrate(S));spd=1;await wait(300)}
@@ -316,8 +330,9 @@ async function useShf(){if(busy||!S||S.over)return;if(prog.coin<PRICE.shf){msg(`
   ham=false;pay('shf');busy=true;hud();await run(R.shuffle(S));finish()}
 function toggleHam(){if(busy||!S||S.over)return;if(!ham&&prog.coin<PRICE.ham){msg(`Çekiç için ${PRICE.ham} altın gerekir.`,1600);return}
   ham=!ham;hamCell=null;hud();ham?msg('Kırmak istediğin taşa dokun. Vazgeçmek için çekice yeniden bas.'):idle()}
-function start(L){
-  ham=false;hamCell=null;S=R.newGame(L);V=fromS();busy=false;px=S.col;ang=0;parts=[];pops=[];off.clear();scl.clear();
+function start(L){begin(R.newGame(L))}
+function begin(s){
+  ham=false;hamCell=null;recSaid=false;S=s;V=fromS();busy=false;px=S.col;ang=0;parts=[];pops=[];off.clear();scl.clear();
   $('map').hidden=true;$('app').hidden=false;goalsUI();size();hud();drawNext();idle();cv.focus({preventScroll:true})}
 
 /* ---------- Harita ---------- */
@@ -336,10 +351,22 @@ function showMap(){
       const s=prog.st[L-1],lk=L>c,cls=['nd',L%10?'':'boss',lk?'lk':'',L===c?'cur':''].join(' ');
       return `<button class="${cls}" data-l="${L}" ${lk?'aria-disabled="true"':''} aria-label="Bölüm ${L}${lk?', kilitli':s?', '+s+' yıldız':''}">${L}${s?`<span class="st">${[1,2,3].map(i=>star(i<=s)).join('')}</span>`:''}</button>`}).join('')}</div></section>`}).join('');
   fillIcons($('chaps'));
+  const best=prog.best||{sc:0,st:0},sv=load('endless');
+  $('mRec').textContent=sv?'Devam et':best.sc?'Rekor '+fmt(best.sc):'Rekorunu kır';
+  const eb=$('mEnd');eb.querySelector('canvas')?.remove();eb.prepend(ico(NAZAR,34));
   const cur=$('chaps').querySelector('.cur');if(cur)cur.scrollIntoView({block:'center'});
   idleMsg=null}
 let idleMsg=null;
 $('chaps').onclick=e=>{const b=e.target.closest('.nd');if(!b||b.classList.contains('lk'))return;note(4,0,'sine',.08,.1);pre(+b.dataset.l)};
+function endless(){
+  const best=prog.best||{sc:0,st:0},sv=load('endless');
+  open(`<h2 id="dT">Sonsuz oyun</h2><p>Hamle sınırı yok. Taş patlattıkça seviye atlarsın; her seviyede beşinci desen, kaya yağmuru ve üçlü taşlar gibi zorluklar gelir. Seviye atlayınca tepsideki kayalar kırılır ve bir çevirme hakkı kazanırsın. Tepsi dolunca oyun biter.</p>
+    <p>Rekorlar eşit olsun diye güçlendiriciler bu modda kapalı. Oyun bitince puanına göre altın kazanırsın.</p>
+    <div class="n" style="text-align:center">${fmt(best.sc)}</div><p style="text-align:center;margin-top:0">${best.sc?'Rekorun'+(best.st?', seviye '+best.st:''):'Henüz rekorun yok'}</p>`,
+    sv&&sv.g?[[`Devam et · ${fmt(sv.score)} puan`,()=>resume(sv)],['Yeni oyun',()=>{save('endless',null);begin(R.newEndless())},1],['Kapat',null,1]]
+            :[['Oyna',()=>begin(R.newEndless())],['Kapat',null,1]])}
+function resume(s){R.setUid(1+Math.max(0,...s.g.flat().map(q=>q?q.id:0)));begin(s)}
+$('mEnd').onclick=()=>{note(4,0,'sine',.08,.1);endless()};
 function pre(L){
   if(L>100)return showMap();
   const D=R.level(L),I=INTRO[D.intro]||EXTRA[L];
@@ -371,6 +398,7 @@ function help(){
   <p><b>Çevir.</b> Tepsiyi sağa ya da sola yatır; taşlar yeni zemine düşer. Çevirmek hamle saymaz, ama hakkın sınırlı. Taş patlattıkça dolar.</p>
   <p><b>Yıldız.</b> Hedefleri az hamlede bitirirsen daha çok yıldız alırsın. Bölüm bitince artan her hamle bir özel taşa dönüşüp patlar.</p>
   ${items.length?'<ul>'+items.map(([,a])=>`<li><i data-ic="${a[0]}"></i><span><b>${a[1]}.</b> ${a[2]}</span></li>`).join('')+'</ul>':''}
+  <p><b>Sonsuz oyun.</b> Haritanın altındaki düğmeden açılır. Hamle sınırı yok; seviye atladıkça zorlaşır, tepsi dolunca biter. Rekorun saklanır, yarım kalan oyununa sonra devam edebilirsin.</p>
   <p>Klavye: ok tuşları, boşluk ile bırak, Q ve E ile çevir.</p>`,[[S?'Oyuna dön':'Tamam']])}
 
 /* ---------- Girdi ---------- */
@@ -384,7 +412,8 @@ cv.onpointercancel=()=>down=false;
 cv.oncontextmenu=e=>{e.preventDefault();rot()};
 $('bRot').onclick=rot;$('bHam').onclick=toggleHam;$('bShf').onclick=useShf;$('bL').onclick=()=>tiltIt(-1);$('bR').onclick=()=>tiltIt(1);$('bHelp').onclick=help;$('mHelp').onclick=help;
 $('bMap').onclick=()=>{if(!busy)showMap()};
-$('bNew').onclick=()=>{if(busy||!S)return;S.used?open(`<h2 id="dT">Baştan başla?</h2><p>Bu bölümdeki ilerlemen silinir.</p>`,[['Baştan başla',()=>start(S.L)],['Vazgeç',null,1]]):start(S.L)};
+$('bNew').onclick=()=>{if(busy||!S)return;const again=()=>S.D.endless?(save('endless',null),begin(R.newEndless())):start(S.L);
+  S.used?open(`<h2 id="dT">Baştan başla?</h2><p>${S.D.endless?'Bu oyun silinir; puanın rekora sayılmaz.':'Bu bölümdeki ilerlemen silinir.'}</p>`,[['Baştan başla',again],['Vazgeç',null,1]]):again()};
 const snd=()=>document.querySelectorAll('.snd').forEach(b=>b.setAttribute('aria-pressed',sound));
 document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{sound=!sound;save('snd',sound);snd();note(4)});
 addEventListener('keydown',e=>{
@@ -401,11 +430,11 @@ function boot(d){
   snd();new ResizeObserver(size).observe($('stage'));requestAnimationFrame(frame);
   document.fonts&&document.fonts.load('20px Lalezar').then(()=>{size()}).catch(()=>{});
   const s=d&&d.S;
-  if(s&&s.g&&s.g.length===N&&!s.over){R.setUid(1+Math.max(0,...s.g.flat().map(q=>q?q.id:0)));S=s;V=fromS();px=S.col;$('map').hidden=true;$('app').hidden=false;goalsUI();size();hud();drawNext();idle()}
+  if(s&&s.g&&s.g.length===N&&!s.over)resume(s)
   else{showMap();if(!prog.st[0])pre(1)}}
 const hot=window.claude&&window.claude.hot;
 hot&&hot.snapshot&&hot.snapshot(()=>({S:S&&!S.over?S:null}));
-window.__t={R,art,get S(){return S},get busy(){return busy},more,useHam,useShf,toggleHam,start,pre,showMap,prog,save,end,hud};
+window.__t={R,art,begin,endless,load,get S(){return S},get busy(){return busy},more,useHam,useShf,toggleHam,start,pre,showMap,prog,save,end,hud};
 hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data||{});
 }
 

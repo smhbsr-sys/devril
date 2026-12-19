@@ -28,6 +28,8 @@ Hazır dosyalar **[Releases](../../releases/latest)** sayfasında:
 | Nazar | 6 taşlık eşleşme | Satırını ve sütununu temizler |
 | Mühür | 7 ve fazlası | Yanında patlayan desenin tepsideki bütün taşlarını siler |
 
+**Sonsuz oyun:** Haritanın altındaki düğmeden açılır. Hamle sınırı yoktur; taş patlattıkça seviye atlanır ve oyun zorlaşır (7. seviyede beşinci desen, 3. seviyeden sonra kaya yağmuru), tepsi dolunca biter. Rekor saklanır, yarım kalan oyuna devam edilebilir. Rekorlar eşit olsun diye güçlendiriciler bu modda kapalıdır.
+
 Güçlendiriciler bölüm kazandıkça gelen altınla alınır: **çekiç** (30) bir taşı kırar, **karıştır** (40) desenleri yeniden dağıtır, **+5 hamle** (60) hamle bitince çıkar.
 
 | Bölüm | Engel | Ne yapar |

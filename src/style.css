@@ -23,7 +23,13 @@ h1{font-size:36px;flex:1;padding-top:4px}
 .ic{width:44px;height:44px;border-radius:50%;background:var(--deep);display:grid;place-items:center;flex:none}
 .ic svg{width:22px;height:22px}
 #map{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain}
-#map>div{max-width:600px;margin:auto;padding:10px 16px 48px}
+#map>div{max-width:600px;margin:auto;padding:10px 16px 20px}
+.endb{position:sticky;bottom:12px;width:100%;margin-top:18px;min-height:64px;border-radius:18px;background:var(--red);box-shadow:inset 0 -5px 0 #a82c1c,0 8px 20px rgba(8,20,70,.35);display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 16px}
+.endb b{font:400 26px/1 Lalezar,sans-serif;padding-top:4px}.endb span{font-size:14px;background:rgba(0,0,0,.18);border-radius:10px;padding:4px 10px}
+.endb canvas{flex:none}
+#goals .eb2{flex:1;display:grid;gap:5px;font-size:13px;min-width:150px;text-shadow:0 1px 0 var(--deep),0 0 8px var(--deep)}
+#goals .bar{height:12px;border-radius:9px;background:var(--deep);overflow:hidden}
+#goals .bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:9px;transition:width .3s}
 .tot{display:flex;align-items:center;gap:4px;font:400 24px/1 Lalezar,sans-serif;padding-top:4px}
 .ch{background:var(--paper);color:var(--deep);border-radius:22px;padding:16px 14px 28px;margin-top:16px;box-shadow:0 6px 0 #0c1f5c}
 .ch h2{font-size:28px;display:flex;align-items:center;gap:10px;padding-top:2px}

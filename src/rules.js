@@ -104,12 +104,13 @@ function level(L,v){
 
 /* ---------- Bir hamlenin akışı: her adım animasyon için kaydedilir ---------- */
 const rem=S=>S.D.goals.map(q=>Math.max(0,q.t==='color'?q.n-S.got.col[q.k]:q.t==='cup'?q.n-S.got.cups:q.t==='stone'?q.n-S.got.stones:q.t==='ice'?S.g.flat().filter(t=>t&&t.ice).length:S.M.flat().reduce((a,b)=>a+b,0)));
-const done=S=>rem(S).every(n=>!n);
-const snap=S=>({sc:S.score,rem:rem(S),tilt:S.tilt,charge:S.charge});
+const done=S=>!S.D.endless&&rem(S).every(n=>!n);
+const snap=S=>({sc:S.score,rem:rem(S),tilt:S.tilt,charge:S.charge,st:S.stage,eg:S.eGot});
 const points=(res,ch)=>(res.gone.length*10+res.ice*20+res.marks*20+res.groups.reduce((s,q)=>s+(q.length-NEED)*15,0))*ch;
 function newGame(L,v){const D=level(L,v),S={L,D,g:D.g0,M:D.M0,score:0,used:0,tilt:D.tilt,charge:0,rainN:D.rain,windN:D.wind,windDir:1,got:{col:[0,0,0,0,0],cups:0,stones:0},chain:0,over:false,won:false,why:''};
   delete D.g0;delete D.M0;S.cur=piece(S);S.next=piece(S);S.col=Math.min(N>>1,N-pw(S.cur));return S}
 function step(S,ph,ch,seed){const g0=cp(S.g),M0=cp(S.M),res=pop(S.g,S.M,seed);if(!res)return false;
+  if(S.D.endless)S.eGot+=res.gone.length;
   const pt=points(res,ch);S.score+=pt;res.col.forEach((n,k)=>S.got.col[k]+=n);S.got.stones+=res.stones;
   S.charge+=res.gone.length;while(S.charge>=TEVERY){if(S.tilt>=MAXT){S.charge=TEVERY-1;break}S.charge-=TEVERY;S.tilt++}
   ph.push({t:'pop',g0,M0,g:cp(S.g),M:cp(S.M),res,ch,pt,at:seed&&seed[0],...snap(S)});return true}
@@ -131,7 +132,7 @@ function place(S){
   resolve(S,ph);
   if(!done(S)){
     if(S.D.rain&&--S.rainN<=0){S.rainN=S.D.rain;const cs=[...Array(N).keys()].filter(c=>free(S.g,c)>0),mv=[];
-      for(let i=S.L>90?2:1;i--&&cs.length;){const c=cs.splice(Math.floor(Math.random()*cs.length),1)[0],y=free(S.g,c)-1,t=mk(STONE,{hp:Math.random()<S.D.hard?2:1});S.g[y][c]=t;mv.push({id:t.id,from:-1.3,to:y})}
+      for(let i=S.D.endless?1+Math.floor(S.stage/5):S.L>90?2:1;i--&&cs.length;){const c=cs.splice(Math.floor(Math.random()*cs.length),1)[0],y=free(S.g,c)-1,t=mk(STONE,{hp:Math.random()<S.D.hard?2:1});S.g[y][c]=t;mv.push({id:t.id,from:-1.3,to:y})}
       if(mv.length){ph.push({t:'drop',mv,g:cp(S.g),rain:1});resolve(S,ph)}}
     let boom=null,any=false;
     for(let y=0;y<N;y++)for(let c=0;c<N;c++){const t=S.g[y][c];if(t&&t.f){any=true;S.g[y][c]={...t,f:t.f-1};if(t.f<=1)boom=[y,c]}}
@@ -139,8 +140,8 @@ function place(S){
     if(boom){S.over=true;S.why='fuse';return ph}
     if(S.D.wind&&--S.windN<=0){S.windN=S.D.wind;rotate(S,S.windDir,ph,1);S.windDir=-S.windDir}
   }
-  check(S);return ph}
-function tilt(S,d){if(S.over||!S.tilt)return null;S.tilt--;const ph=[];rotate(S,d,ph);check(S);return ph}
+  stageUp(S,ph);check(S);return ph}
+function tilt(S,d){if(S.over||!S.tilt)return null;S.tilt--;const ph=[];rotate(S,d,ph);stageUp(S,ph);check(S);return ph}
 const stars=S=>S.used<=S.D.s3?3:S.used<=S.D.s2?2:1;
 /* ---------- Güçlendiriciler ve kutlama ---------- */
 function hammer(S,r,c){const t=S.g[r]&&S.g[r][c];if(S.over||!t||t.k===CUP)return null;const ph=[];step(S,ph,1,[[r,c]]);resolve(S,ph);check(S);return ph}
@@ -159,5 +160,21 @@ function celebrate(S){const ph=[],left=Math.max(0,S.D.moves-S.used),n=Math.min(l
   for(let guard=0;guard<40;guard++){let sp=null;for(let r=N-1;r>=0&&!sp;r--)for(let c=0;c<N;c++)if(SPEC(S.g[r][c])){sp=[r,c];break}
     if(!sp)break;step(S,ph,1,[sp]);resolve(S,ph)}
   return ph}
-return {N,STONE,NAZAR,CUP,KANDIL,MUHUR,hammer,shuffle,extra,celebrate,MAXT,TEVERY,CHN,NEW,mk,cp,groups,land,moves,spin,pw,free,level,newGame,place,tilt,rem,done,stars,setUid:n=>{uid=n}};
+/* ---------- Sonsuz oyun: hamle sınırı yok, taş patlattıkça seviye atlanır, tepsi dolunca biter ---------- */
+const eGoal=n=>30+n*10;                       // seviye atlamak için patlatılacak taş
+function eRules(D,n){D.colors=n>=7?5:4;D.triple=n>=3?Math.min(.35,(n-2)*.05):0;D.rain=n>=3?Math.max(4,11-n):0;D.hard=n>=6?Math.min(.6,(n-5)*.1):0}
+function newEndless(){
+  const D={L:0,endless:true,ch:0,colors:4,rows:2,tilt:1,triple:0,stones:0,hard:0,ice:0,cups:0,marks:0,fuses:0,fuse:0,rain:0,wind:0,goals:[],moves:1e9,s3:0,s2:0};
+  eRules(D,1);const g=empty(null),M=empty(0);
+  for(let y=N-D.rows;y<N;y++)for(let c=0;c<N;c++){let n=0;do g[y][c]=mk(Math.random()*4|0);while(groups(g).length&&++n<50)}
+  const S={L:0,D,g,M,score:0,used:0,tilt:D.tilt,charge:0,rainN:0,windN:0,windDir:1,got:{col:[0,0,0,0,0],cups:0,stones:0},chain:0,over:false,won:false,why:'',stage:1,eGot:0};
+  S.cur=piece(S);S.next=piece(S);S.col=Math.min(N>>1,N-pw(S.cur));return S}
+// Seviye atlayınca: oyun zorlaşır, bir çevirme hakkı gelir, tepsideki kayalar kırılır
+function stageUp(S,ph){
+  while(S.D.endless&&!S.over&&S.eGot>=eGoal(S.stage)){
+    S.eGot-=eGoal(S.stage);S.stage++;eRules(S.D,S.stage);if(S.D.rain&&S.rainN<=0)S.rainN=S.D.rain;
+    S.tilt=Math.min(MAXT,S.tilt+1);S.score+=100*S.stage;
+    const st=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(S.g[r][c]&&S.g[r][c].k===STONE)st.push([r,c]);
+    ph.push({t:'stage',n:S.stage,...snap(S)});if(st.length){step(S,ph,1,st);resolve(S,ph)}}}
+return {newEndless,eGoal,N,STONE,NAZAR,CUP,KANDIL,MUHUR,hammer,shuffle,extra,celebrate,MAXT,TEVERY,CHN,NEW,mk,cp,groups,land,moves,spin,pw,free,level,newGame,place,tilt,rem,done,stars,setUid:n=>{uid=n}};
 })();
