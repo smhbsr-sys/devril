@@ -181,7 +181,13 @@ function frame(t){
   flash=flash.filter(f=>f.t<1);
   x.restore();
   if(ready){px+=(S.col-px)*(calm?1:Math.min(1,dt*22));const ph=Math.max(...S.cur.map(q=>q.y))+1,bob=calm?0:Math.sin(t/350)*2;
-    for(const q of S.cur)drawT(q,fr+(px+q.x+.5)*cell,top-(ph-q.y-.5)*cell-3+bob)}
+    const pos=S.cur.map(q=>[fr+(px+q.x+.5)*cell,top-(ph-q.y-.5)*cell-3+bob]),cx=pos.reduce((a,p)=>a+p[0],0)/pos.length,cy=pos.reduce((a,p)=>a+p[1],0)/pos.length;
+    // Döndürme: taş eski yerinden yeni yerine saat yönünde çeyrek tur döner
+    let a=0,ox=0,oy=0,p=1;
+    if(rotA){p=Math.min(1,(t-rotA.t)/(calm?1:320));if(p>=1)rotA=null;else{const e=1+2.4*(p-1)**3+1.4*(p-1)**2;a=-Math.PI/2*(1-e);ox=(rotA.o[0]-cx)*(1-e);oy=(rotA.o[1]-cy)*(1-e)}}
+    const c=Math.cos(a),s=Math.sin(a);
+    S.cur.forEach((q,i)=>{const dx=pos[i][0]-cx,dy=pos[i][1]-cy;drawT(q,cx+ox+dx*c-dy*s,cy+oy+dx*s+dy*c,1,1,a)});
+  }
   for(const p of parts){p.t+=dt;p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const a=1-p.t/p.l;if(a<=0)continue;x.save();x.globalAlpha=Math.min(1,a*2);x.translate(p.x,p.y);x.rotate(p.t*p.w);x.fillStyle=p.c;x.beginPath();x.moveTo(0,-p.s);x.lineTo(p.s*.8,p.s*.6);x.lineTo(-p.s*.7,p.s*.5);x.fill();x.restore()}
   parts=parts.filter(p=>p.t<p.l);
   for(const p of pops){p.t+=dt;const a=1-p.t/1.1;if(a<=0)continue;const s=p.s*(p.t<.12&&!calm?.5+p.t/.12*.6:1.1-Math.min(.1,(p.t-.12)));
@@ -305,7 +311,9 @@ function gainFx(n){
   setTimeout(()=>{dot&&dot.classList.remove('new');$('bL').classList.remove('glow');$('bR').classList.remove('glow')},1400);
   say('+1 çevirme hakkı',.6,N>>1,30,'#8fe9ee');[4,7,11].forEach((i,j)=>note(i,j*.06,'sine',.1,.3));buzz([15,40,15])}
 function finish(){busy=false;if(S.tilt>V.tilt)gainFx(S.tilt);Object.assign(V,fromS());hud();drawNext();idle();if(S.D.endless)save('endless',S.over?null:S);if(S.over)end()}
-const rot=()=>{if(busy||!S||S.over)return;S.cur=R.spin(S.cur);S.col=Math.min(S.col,N-pw(S.cur));note(1,0,'sine',.07,.08);hover=true};
+let rotA=null;
+function handCenter(){const ph=Math.max(...S.cur.map(q=>q.y))+1,p=S.cur.map(q=>[fr+(px+q.x+.5)*cell,top-(ph-q.y-.5)*cell-3]);return[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length]}
+const rot=()=>{if(busy||!S||S.over)return;rotA={t:performance.now(),o:handCenter()};S.cur=R.spin(S.cur);S.col=Math.min(S.col,N-pw(S.cur));note(1,0,'sine',.07,.08);hover=true};
 const move=d=>{if(!S)return;hover=true;S.col=Math.max(0,Math.min(N-pw(S.cur),S.col+d))};
 async function end(){
   const L=S.L;
