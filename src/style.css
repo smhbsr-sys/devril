@@ -92,3 +92,28 @@ footer .need{animation:cu .7s infinite alternate}
 #card .bt button{height:52px;border-radius:14px;background:#c9351f;color:#fff}
 #card .bt button.alt{background:var(--deep)}
 #card .gain{display:flex;justify-content:center;align-items:center;gap:6px;font-weight:800;color:#8a5a00}
+
+/* Geniş ekran (bilgisayar, tablet, yatay telefon): tepsi ortada büyük, bilgiler solda, düğmeler sağda */
+@media (min-width:820px) and (min-aspect-ratio:1/1){
+#app{max-width:1240px;display:grid;grid-template-columns:clamp(170px,20vw,260px) minmax(0,1fr) clamp(140px,16vw,220px);grid-template-rows:auto auto 1fr auto;grid-template-areas:"hd st ft" "hu st ft" "rw st ft" ". ms .";column-gap:clamp(14px,2.5vw,32px);row-gap:16px;padding:20px clamp(16px,2.5vw,32px)}
+#app>header{grid-area:hd;flex-wrap:wrap;gap:6px}#app>header .ic{width:42px;height:42px}
+#app .ttl{flex:1 1 100%;order:-1}
+#hud{grid-area:hu;grid-template-columns:auto auto;grid-template-areas:"m n" "g g";justify-content:start;gap:14px 18px}
+#hud .mv{grid-area:m}#goals{grid-area:g}#nx{grid-area:n}
+#stage{grid-area:st}
+#msg{grid-area:ms}
+#row{grid-area:rw;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:20px}
+#row .sc{background:var(--deep);border-radius:14px;padding:8px 12px}#app .ttl{text-shadow:0 2px 0 var(--deep),0 0 12px var(--deep)}
+footer{grid-area:ft;display:flex;flex-direction:column;justify-content:flex-end;gap:14px}
+footer button{height:72px;font-size:18px}
+}
+/* Alçak geniş ekran (yatay telefon): çevirme ve güçlendiriciler sağa, mesaj sola */
+@media (min-width:820px) and (min-aspect-ratio:1/1) and (max-height:560px){
+#app{grid-template-rows:auto auto 1fr;grid-template-areas:"hd st rw" "hu st ft" "ms st ft";row-gap:10px;padding-block:10px}
+#app .ttl b{font-size:24px}#app .ttl span{display:none}
+#app>header{gap:6px}#app>header .ic{width:40px;height:40px}
+#hud .mv{padding:3px 10px 1px;min-width:60px}#hud .mv b{font-size:28px}
+#msg{text-align:start;font-size:14px}
+#row{gap:10px}
+footer{gap:8px}footer button{height:52px;font-size:16px}
+}
