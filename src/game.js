@@ -26,10 +26,10 @@ function thud(f=170){
 const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 
 /* ---------- Çizim: taşlar ve simgeler ---------- */
-const COL=[['#2450c8','#16358f'],['#e0442f','#a62b1b'],['#f2b02e','#bf7d0c'],['#17a3ad','#0d727b'],['#7a2f74','#521a4e']];
-const CNAME=['mavi yıldız','kırmızı lale','sarı çiçek','turkuaz yaprak','mor çintemani'];
+const COL_CINI=[['#2450c8','#16358f'],['#e0442f','#a62b1b'],['#f2b02e','#bf7d0c'],['#17a3ad','#0d727b'],['#7a2f74','#521a4e']];
+const CNAME_CINI=['mavi yıldız','kırmızı lale','sarı çiçek','turkuaz yaprak','mor çintemani'];
 const petal=(x,a,l,w)=>{x.save();x.rotate(a);x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(w,-l*.55,0,-l);x.quadraticCurveTo(-w,-l*.55,0,0);x.fill();x.restore()};
-const MOTIF=[
+const MOTIF_CINI=[
   (x,d)=>{for(const a of[0,Math.PI/4]){x.save();x.rotate(a);x.fillRect(-.21,-.21,.42,.42);x.restore()}x.fillStyle=d;x.beginPath();x.arc(0,0,.1,0,7);x.fill()},
   (x,d)=>{x.beginPath();x.moveTo(0,.31);x.bezierCurveTo(-.34,.28,-.32,-.1,-.23,-.31);x.quadraticCurveTo(-.14,-.16,-.09,-.14);x.quadraticCurveTo(-.04,-.2,0,-.35);x.quadraticCurveTo(.04,-.2,.09,-.14);x.quadraticCurveTo(.14,-.16,.23,-.31);x.bezierCurveTo(.32,-.1,.34,.28,0,.31);x.fill();x.fillStyle=d;x.translate(0,.2);petal(x,0,.32,.13)},
   (x,d)=>{for(let i=0;i<8;i++)petal(x,i*Math.PI/4,.35,.15);x.fillStyle=d;x.beginPath();x.arc(0,0,.09,0,7);x.fill()},
@@ -37,6 +37,23 @@ const MOTIF=[
   (x,d)=>{for(const [a,b] of[[0,-.17],[-.18,.14],[.18,.14]]){x.fillStyle='#fff';x.beginPath();x.arc(a,b,.155,0,7);x.fill();x.fillStyle=d;x.beginPath();x.arc(a,b+.045,.075,0,7);x.fill()}}
 ];
 const rr=(x,a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)};
+/* ---------- Temalar: taşların rengi ve sembolü ---------- */
+// Canlı: parlak, birbirinden kolay ayrılan renkler; her renk ayrı bir şekil (renk körleri için de okunur)
+const star5=(x,R,r)=>{x.beginPath();for(let i=0;i<10;i++){const q=i%2?r:R,a=i*Math.PI/5;x.lineTo(Math.sin(a)*q,-Math.cos(a)*q)}x.closePath()};
+const MOTIF_CANLI=[
+  (x)=>{x.beginPath();x.moveTo(0,-.35);x.bezierCurveTo(.08,-.22,.28,-.02,.28,.1);x.arc(0,.1,.28,0,Math.PI);x.bezierCurveTo(-.28,-.02,-.08,-.22,0,-.35);x.fill()},
+  (x)=>{x.beginPath();x.moveTo(0,.31);x.bezierCurveTo(-.46,.02,-.32,-.4,0,-.15);x.bezierCurveTo(.32,-.4,.46,.02,0,.31);x.fill()},
+  (x)=>{x.lineJoin='round';x.lineWidth=.07;x.strokeStyle=x.fillStyle;star5(x,.34,.15);x.fill();x.stroke()},
+  (x)=>{x.lineJoin='round';x.lineWidth=.1;x.strokeStyle=x.fillStyle;x.beginPath();x.moveTo(0,-.27);x.lineTo(.28,.22);x.lineTo(-.28,.22);x.closePath();x.fill();x.stroke()},
+  (x,d,a)=>{const f=x.fillStyle;x.beginPath();x.arc(-.04,.02,.31,0,7);x.fill();x.fillStyle=a;x.beginPath();x.arc(.11,-.08,.26,0,7);x.fill();x.fillStyle=f}
+];
+const THEMES={
+  cini:{name:'Çini',desc:'Lale, karanfil ve çintemani desenleri; kobalt mavisi zemin.',col:COL_CINI,motif:MOTIF_CINI,names:CNAME_CINI,frame:'#0c1f5c'},
+  canli:{name:'Canlı',desc:'Parlak renkler ve kolay ayırt edilen şekiller: damla, kalp, yıldız, üçgen, hilal.',frame:'#1a0c52',shadow:1,
+    col:[['#1f8bff','#0b5bd0','#6fb6ff'],['#ff2e63','#c3123f','#ff7a9c'],['#ffbf1f','#db8200','#ffe07a'],['#16c172','#0a8a52','#6fe3ad'],['#a64bff','#7120d4','#cc94ff']],
+    motif:MOTIF_CANLI,names:['mavi damla','kırmızı kalp','sarı yıldız','yeşil üçgen','mor hilal']}};
+let skin='cini',COL=COL_CINI,MOTIF=MOTIF_CINI,CNAME=CNAME_CINI;
+function applySkin(k){skin=THEMES[k]?k:'cini';const t=THEMES[skin];COL=t.col;MOTIF=t.motif;CNAME=t.names;document.documentElement.dataset.skin=skin}
 function art(x,key,s){ // merkez 0,0, kenar s
   x.save();x.scale(s,s);
   if(key===NAZAR){
@@ -83,12 +100,13 @@ function art(x,key,s){ // merkez 0,0, kenar s
   }else{
     const st=key==='s1'||key==='s2',[a,b]=key==='s2'?['#6b7486','#434b5b']:st?['#8d97a6','#5f6979']:COL[key];
     x.fillStyle=b;rr(x,-.47,-.47,.94,.94,.18);x.fill();
-    x.fillStyle=a;rr(x,-.47,-.47,.94,.86,.18);x.fill();
+    if(!st&&COL[key][2]){const g=x.createLinearGradient(0,-.47,0,.39);g.addColorStop(0,COL[key][2]);g.addColorStop(1,a);x.fillStyle=g}else x.fillStyle=a;
+    rr(x,-.47,-.47,.94,.86,.18);x.fill();
     x.fillStyle='rgba(255,255,255,.28)';rr(x,-.37,-.42,.74,.07,.035);x.fill();
     x.translate(0,-.03);
     if(key==='s2'){x.fillStyle=b;for(const [p,q] of[[-.22,-.22],[.22,-.22],[-.22,.22],[.22,.22]]){x.beginPath();x.arc(p,q,.07,0,7);x.fill()}x.fillStyle='#8d97a6';rr(x,-.3,-.05,.6,.1,.05);x.fill()}
     else if(st){x.strokeStyle=b;x.lineWidth=.06;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(-.28,-.2);x.lineTo(-.05,-.05);x.lineTo(-.14,.2);x.moveTo(-.05,-.05);x.lineTo(.2,-.14);x.moveTo(.1,.22);x.lineTo(.28,.1);x.stroke()}
-    else{x.fillStyle='#fff';MOTIF[key](x,b)}
+    else{if(THEMES[skin].shadow){x.save();x.translate(0,.04);x.fillStyle='rgba(0,0,0,.2)';MOTIF[key](x,b,'rgba(0,0,0,0)');x.restore()}x.fillStyle='#fff';MOTIF[key](x,b,a)}
   }
   x.restore()}
 function badge(x,f,d){
@@ -156,7 +174,7 @@ function frame(t){
   const pulse=calm?.5:.5+.5*Math.sin(t/130),G=V.g,M=V.M;
   x.save();x.translate(cx,cy);const z=1/(Math.abs(Math.cos(ang))+Math.abs(Math.sin(ang)));x.scale(z,z);x.rotate(ang);
   const h=B/2+fr;
-  x.fillStyle='#0c1f5c';x.beginPath();x.roundRect(-h,-h,h*2,h*2,18);x.fill();
+  x.fillStyle=THEMES[skin].frame;x.beginPath();x.roundRect(-h,-h,h*2,h*2,18);x.fill();
   x.fillStyle='#fff';for(let i=0;i<4;i++){x.save();x.rotate(i*Math.PI/2);for(let j=0;j<N*2-1;j++){const q=-B/2+cell/2*(j+1);x.beginPath();x.arc(q,-h+fr/2,j%2?2.6:1.5,0,7);x.fill()}x.restore()}
   x.fillStyle='#f7faf8';x.beginPath();x.roundRect(-B/2,-B/2,B,B,8);x.fill();
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){const m=M[r][c];x.fillStyle=m?(m>1?'#e8a317':'#f6c445'):(r+c)%2?'#e3ecf1':'';if(x.fillStyle&&(m||(r+c)%2))x.fillRect(-B/2+c*cell,-B/2+r*cell,cell,cell)}
@@ -360,8 +378,8 @@ const star=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9
 const CHI=[1,CUP,'iceT','mark','s2','fuse','wind',NAZAR,2,CUP];
 const CHS=['Temel kurallar ve kaya','Fincanları dibe indir','Buzları kır','Altın kareleri temizle','Sert kaya ve kaya yağmuru','Fitiller yanmadan','Rüzgâr tepsiyi çeviriyor','Her şey bir arada','Daha az hamle, daha çok engel','Son on bölüm'];
 const curL=()=>{const i=prog.st.findIndex(s=>!s);return i<0?100:i+1};
-function showMap(){
-  close();S=null;$('app').hidden=true;$('map').hidden=false;
+function showMap(keep){
+  if(!keep)close();S=null;$('app').hidden=true;$('map').hidden=false;
   const c=curL(),tot=prog.st.reduce((a,b)=>a+b,0);
   $('tot').innerHTML=star(1).replace('<svg','<svg width="26" height="26"')+fmt(tot)+'/300';$('coins').innerHTML=coin(24)+fmt(prog.coin);
   $('chaps').innerHTML=R.CHN.map((n,ch)=>{
@@ -377,6 +395,18 @@ function showMap(){
   idleMsg=null}
 let idleMsg=null;
 $('chaps').onclick=e=>{const b=e.target.closest('.nd');if(!b||b.classList.contains('lk'))return;note(4,0,'sine',.08,.1);pre(+b.dataset.l)};
+function skinPick(next){
+  open(`<h2 id="dT">Tema seç</h2><p>Taşların görünüşünü seç. İstediğin zaman haritanın üstündeki Tema düğmesinden değiştirebilirsin.</p>
+    <div class="themes">${Object.entries(THEMES).map(([k,t])=>`<button class="th${k===skin?' on':''}" data-k="${k}" aria-pressed="${k===skin}"><span class="pv" data-k="${k}"></span><b>${t.name}</b><small>${t.desc}</small></button>`).join('')}</div>`,
+    [['Tamam',next]]);
+  const cur=skin;
+  for(const e of $('card').querySelectorAll('.pv')){applySkin(e.dataset.k);const c=document.createElement('canvas'),d=dprN(),s=34;c.width=5*s*d+4*6*d;c.height=s*d;c.style.width=(5*s+24)+'px';c.style.height=s+'px';
+    const y=c.getContext('2d');for(let i=0;i<5;i++){y.save();y.translate((i*(s+6)+s/2)*d,s/2*d);art(y,i,s*d);y.restore()}e.append(c)}
+  applySkin(cur);
+  for(const b of $('card').querySelectorAll('.th'))b.onclick=()=>{setSkin(b.dataset.k);note(4,0,'sine',.08,.1);
+    for(const o of $('card').querySelectorAll('.th')){o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',o===b)}}}
+function setSkin(k){applySkin(k);save('skin',skin);size();if(!$('map').hidden)showMap(true);if(S){goalsUI();hud();drawNext()}}
+$('mSkin').onclick=()=>skinPick();
 function endless(){
   const best=prog.best||{sc:0,st:0},sv=load('endless');
   open(`<h2 id="dT">Sonsuz oyun</h2><p>Hamle sınırı yok. Taş patlattıkça seviye atlarsın; her seviyede beşinci desen, kaya yağmuru ve üçlü taşlar gibi zorluklar gelir. Seviye atlayınca tepsideki kayalar kırılır ve bir çevirme hakkı kazanırsın. Tepsi dolunca oyun biter.</p>
@@ -445,15 +475,16 @@ addEventListener('keydown',e=>{
   if(f){e.preventDefault();if(e.repeat&&f===play)return;f()}});
 
 /* ---------- Başlat ---------- */
+applySkin(load('skin')||'cini');
 function boot(d){
   snd();new ResizeObserver(size).observe($('stage'));requestAnimationFrame(frame);
   document.fonts&&document.fonts.load('20px Lalezar').then(()=>{size()}).catch(()=>{});
   const s=d&&d.S;
   if(s&&s.g&&s.g.length===N&&!s.over)resume(s)
-  else{showMap();if(!prog.st[0])pre(1)}}
+  else{showMap();const first=()=>{if(!prog.st[0])pre(1)};load('skin')?first():skinPick(first)}}
 const hot=window.claude&&window.claude.hot;
 hot&&hot.snapshot&&hot.snapshot(()=>({S:S&&!S.over?S:null}));
-window.__t={R,art,begin,endless,load,get S(){return S},get busy(){return busy},more,useHam,useShf,toggleHam,start,pre,showMap,prog,save,end,hud};
+window.__t={R,art,setSkin,skinPick,begin,endless,load,get S(){return S},get busy(){return busy},more,useHam,useShf,toggleHam,start,pre,showMap,prog,save,end,hud};
 hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data||{});
 }
 

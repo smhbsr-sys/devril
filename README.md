@@ -42,6 +42,8 @@ Güçlendiriciler bölüm kazandıkça gelen altınla alınır: **çekiç** (30)
 | 51 | Fitilli taş | Sayaç sıfıra inmeden eşleşmeye katılmalı |
 | 61 | Rüzgâr | Birkaç hamlede bir tepsiyi kendiliğinden çevirir |
 
+**Temalar:** Oyun ilk açılışta tema sorar; sonra haritadaki **Tema** düğmesinden değiştirilir. *Çini* lale, karanfil ve çintemani desenleriyle kobalt mavisi; *Canlı* parlak renkler ve her renge ayrı bir şekil (damla, kalp, yıldız, üçgen, hilal) kullanır, renkleri ayırt etmekte zorlananlar için de okunaklıdır.
+
 Klavye: ok tuşları ile taşı, yukarı ok ile döndür, boşluk ile bırak, Q ve E ile tepsiyi çevir.
 
 ## Proje yapısı
