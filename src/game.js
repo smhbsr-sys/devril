@@ -38,27 +38,20 @@ const MOTIF_CINI=[
 ];
 const rr=(x,a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)};
 /* ---------- Temalar: taşların rengi ve sembolü ---------- */
-// Gezegen: uzay koyusu taşlarda parlak gezegenler; her renk ayrı bir şekil, renge bakmadan da ayırt edilir
-function sphere(x,r,a,b,L){const g=x.createRadialGradient(-r*.4,-r*.45,r*.08,0,0,r);g.addColorStop(0,L);g.addColorStop(.55,a);g.addColorStop(1,b);x.fillStyle=g;x.beginPath();x.arc(0,0,r,0,7);x.fill()}
-const inside=(x,r,f)=>{x.save();x.beginPath();x.arc(0,0,r,0,7);x.clip();f();x.restore()};
-const PLANET=[
-  (x,a,b,L)=>{const r=.31;sphere(x,r,a,b,L);inside(x,r,()=>{x.fillStyle='#3ddc84';for(const [p,q,w,h,t] of[[-.12,-.08,.14,.09,.4],[.12,.1,.12,.08,-.3],[.15,-.15,.06,.05,0],[-.06,.19,.08,.05,.2]]){x.beginPath();x.ellipse(p,q,w,h,t,0,7);x.fill()}
-    x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=.035;x.lineCap='round';x.beginPath();x.moveTo(-.24,.04);x.quadraticCurveTo(-.06,-.02,.08,.03);x.moveTo(-.03,-.21);x.quadraticCurveTo(.1,-.25,.21,-.18);x.stroke()})},
-  (x,a,b,L)=>{const r=.31;sphere(x,r,a,b,L);inside(x,r,()=>{x.fillStyle=b;for(const [p,q,z] of[[-.1,-.04,.075],[.13,.07,.06],[0,.17,.045],[.15,-.12,.035],[-.16,.15,.03]]){x.beginPath();x.arc(p,q,z,0,7);x.fill()}
-    x.fillStyle='rgba(255,255,255,.95)';x.beginPath();x.ellipse(0,-.31,.14,.07,0,0,7);x.fill()})},
-  (x,a,b,L)=>{const r=.21;x.lineCap='round';x.lineWidth=.065;x.strokeStyle=L;x.beginPath();x.ellipse(0,0,.43,.12,-.35,Math.PI,2*Math.PI);x.stroke();
-    sphere(x,r,a,b,L);inside(x,r,()=>{x.fillStyle='rgba(120,60,0,.18)';x.fillRect(-r,-.05,2*r,.05);x.fillRect(-r,.07,2*r,.035)});
-    x.strokeStyle=L;x.beginPath();x.ellipse(0,0,.43,.12,-.35,0,Math.PI);x.stroke();x.strokeStyle=a;x.lineWidth=.025;x.beginPath();x.ellipse(0,0,.35,.095,-.35,.15,Math.PI-.15);x.stroke()},
-  (x,a,b,L)=>{const r=.31;sphere(x,r,a,b,L);inside(x,r,()=>{x.fillStyle='rgba(0,50,20,.3)';for(const [q,h] of[[-.18,.035],[-.06,.045],[.07,.035],[.19,.04]]){x.beginPath();x.ellipse(0,q,.42,h,0,0,7);x.fill()}
-    x.fillStyle='rgba(255,255,255,.4)';x.fillRect(-r,-.12,2*r,.025);x.fillStyle=L;x.beginPath();x.ellipse(.11,.13,.075,.045,0,0,7);x.fill()})},
-  (x,a,b,L)=>{const r=.23;x.lineCap='round';x.lineWidth=.055;x.strokeStyle=L;x.beginPath();x.ellipse(0,0,.1,.43,.3,Math.PI/2,Math.PI*1.5);x.stroke();
-    sphere(x,r,a,b,L);x.strokeStyle=L;x.beginPath();x.ellipse(0,0,.1,.43,.3,-Math.PI/2,Math.PI/2);x.stroke()}
+// Canlı: parlak, birbirinden kolay ayrılan renkler; her renk ayrı bir şekil (renk körleri için de okunur)
+const star5=(x,R,r)=>{x.beginPath();for(let i=0;i<10;i++){const q=i%2?r:R,a=i*Math.PI/5;x.lineTo(Math.sin(a)*q,-Math.cos(a)*q)}x.closePath()};
+const MOTIF_CANLI=[
+  (x)=>{x.beginPath();x.moveTo(0,-.35);x.bezierCurveTo(.08,-.22,.28,-.02,.28,.1);x.arc(0,.1,.28,0,Math.PI);x.bezierCurveTo(-.28,-.02,-.08,-.22,0,-.35);x.fill()},
+  (x)=>{x.beginPath();x.moveTo(0,.31);x.bezierCurveTo(-.46,.02,-.32,-.4,0,-.15);x.bezierCurveTo(.32,-.4,.46,.02,0,.31);x.fill()},
+  (x)=>{x.lineJoin='round';x.lineWidth=.07;x.strokeStyle=x.fillStyle;star5(x,.34,.15);x.fill();x.stroke()},
+  (x)=>{x.lineJoin='round';x.lineWidth=.1;x.strokeStyle=x.fillStyle;x.beginPath();x.moveTo(0,-.27);x.lineTo(.28,.22);x.lineTo(-.28,.22);x.closePath();x.fill();x.stroke()},
+  (x,d,a)=>{const f=x.fillStyle;x.beginPath();x.arc(-.04,.02,.31,0,7);x.fill();x.fillStyle=a;x.beginPath();x.arc(.11,-.08,.26,0,7);x.fill();x.fillStyle=f}
 ];
 const THEMES={
   cini:{name:'Çini',desc:'Lale, karanfil ve çintemani desenleri; kobalt mavisi zemin.',col:COL_CINI,motif:MOTIF_CINI,names:CNAME_CINI,frame:'#0c1f5c'},
-  gezegen:{name:'Gezegen',desc:'Yıldızlı uzayda parlak gezegenler: Dünya, Mars, Satürn, Jüpiter, Uranüs.',frame:'#232a8f',board:'#0a0d2e',check:'#11164a',look:'space',
-    col:[['#1e90ff','#0a3d9e','#a6d8ff'],['#ff3d2e','#9e1408','#ffb4a3'],['#ffd23a','#c47f00','#fff4b8'],['#2ee86a','#0a7a35','#b8ffd0'],['#b45cff','#5a12b8','#ead0ff']],
-    motif:PLANET,names:['mavi Dünya','kırmızı Mars','sarı Satürn','yeşil Jüpiter','mor Uranüs']}};
+  canli:{name:'Canlı',desc:'Parlak renkler ve kolay ayırt edilen şekiller: damla, kalp, yıldız, üçgen, hilal.',frame:'#1a0c52',shadow:1,
+    col:[['#1f8bff','#0b5bd0','#6fb6ff'],['#ff2e63','#c3123f','#ff7a9c'],['#ffbf1f','#db8200','#ffe07a'],['#16c172','#0a8a52','#6fe3ad'],['#a64bff','#7120d4','#cc94ff']],
+    motif:MOTIF_CANLI,names:['mavi damla','kırmızı kalp','sarı yıldız','yeşil üçgen','mor hilal']}};
 let skin='cini',COL=COL_CINI,MOTIF=MOTIF_CINI,CNAME=CNAME_CINI;
 function applySkin(k){skin=THEMES[k]?k:'cini';const t=THEMES[skin];COL=t.col;MOTIF=t.motif;CNAME=t.names;document.documentElement.dataset.skin=skin}
 function art(x,key,s){ // merkez 0,0, kenar s
@@ -105,21 +98,15 @@ function art(x,key,s){ // merkez 0,0, kenar s
     x.moveTo(-.4,.02);x.lineTo(.26,.02);x.arc(.26,.16,.14,-Math.PI/2,Math.PI*.85);
     x.moveTo(-.3,.22);x.lineTo(-.02,.22);x.stroke();
   }else{
-    const st=key==='s1'||key==='s2',[a,b]=key==='s2'?['#6b7486','#434b5b']:st?['#8d97a6','#5f6979']:COL[key],T=THEMES[skin];
-    if(!st&&T.look==='space'){const L=COL[key][2];
-      x.fillStyle='#05071c';rr(x,-.47,-.47,.94,.94,.18);x.fill();
-      const g=x.createRadialGradient(0,-.03,.05,0,-.03,.6);g.addColorStop(0,a+'cc');g.addColorStop(.45,a+'55');g.addColorStop(1,'#0a0e35');x.fillStyle=g;rr(x,-.47,-.47,.94,.88,.18);x.fill();
-      x.strokeStyle=L;x.globalAlpha=.9;x.lineWidth=.04;rr(x,-.44,-.44,.88,.82,.16);x.stroke();x.globalAlpha=1;
-      x.fillStyle='#fff';for(const [p,q,z] of[[-.33,-.3,.018],[.32,-.33,.014],[.35,.26,.016],[-.36,.28,.012],[.05,-.38,.01]]){x.beginPath();x.arc(p,q,z,0,7);x.fill()}
-      rr(x,-.45,-.45,.9,.84,.17);x.clip();x.translate(0,-.03);x.scale(1.2,1.2);MOTIF[key](x,a,b,L);x.restore();return}
+    const st=key==='s1'||key==='s2',[a,b]=key==='s2'?['#6b7486','#434b5b']:st?['#8d97a6','#5f6979']:COL[key];
     x.fillStyle=b;rr(x,-.47,-.47,.94,.94,.18);x.fill();
-    x.fillStyle=a;
+    if(!st&&COL[key][2]){const g=x.createLinearGradient(0,-.47,0,.39);g.addColorStop(0,COL[key][2]);g.addColorStop(1,a);x.fillStyle=g}else x.fillStyle=a;
     rr(x,-.47,-.47,.94,.86,.18);x.fill();
     x.fillStyle='rgba(255,255,255,.28)';rr(x,-.37,-.42,.74,.07,.035);x.fill();
     x.translate(0,-.03);
     if(key==='s2'){x.fillStyle=b;for(const [p,q] of[[-.22,-.22],[.22,-.22],[-.22,.22],[.22,.22]]){x.beginPath();x.arc(p,q,.07,0,7);x.fill()}x.fillStyle='#8d97a6';rr(x,-.3,-.05,.6,.1,.05);x.fill()}
     else if(st){x.strokeStyle=b;x.lineWidth=.06;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(-.28,-.2);x.lineTo(-.05,-.05);x.lineTo(-.14,.2);x.moveTo(-.05,-.05);x.lineTo(.2,-.14);x.moveTo(.1,.22);x.lineTo(.28,.1);x.stroke()}
-    else{x.fillStyle='#fff';MOTIF[key](x,b,a)}
+    else{if(THEMES[skin].shadow){x.save();x.translate(0,.04);x.fillStyle='rgba(0,0,0,.2)';MOTIF[key](x,b,'rgba(0,0,0,0)');x.restore()}x.fillStyle='#fff';MOTIF[key](x,b,a)}
   }
   x.restore()}
 function badge(x,f,d){
@@ -189,8 +176,8 @@ function frame(t){
   const h=B/2+fr;
   x.fillStyle=THEMES[skin].frame;x.beginPath();x.roundRect(-h,-h,h*2,h*2,18);x.fill();
   x.fillStyle='#fff';for(let i=0;i<4;i++){x.save();x.rotate(i*Math.PI/2);for(let j=0;j<N*2-1;j++){const q=-B/2+cell/2*(j+1);x.beginPath();x.arc(q,-h+fr/2,j%2?2.6:1.5,0,7);x.fill()}x.restore()}
-  x.fillStyle=THEMES[skin].board||'#f7faf8';x.beginPath();x.roundRect(-B/2,-B/2,B,B,8);x.fill();
-  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const m=M[r][c];x.fillStyle=m?(m>1?'#e8a317':'#f6c445'):(r+c)%2?(THEMES[skin].check||'#e3ecf1'):'';if(x.fillStyle&&(m||(r+c)%2))x.fillRect(-B/2+c*cell,-B/2+r*cell,cell,cell)}
+  x.fillStyle='#f7faf8';x.beginPath();x.roundRect(-B/2,-B/2,B,B,8);x.fill();
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const m=M[r][c];x.fillStyle=m?(m>1?'#e8a317':'#f6c445'):(r+c)%2?'#e3ecf1':'';if(x.fillStyle&&(m||(r+c)%2))x.fillRect(-B/2+c*cell,-B/2+r*cell,cell,cell)}
   if(ready&&hover){x.fillStyle='rgba(36,80,200,.12)';x.fillRect(-B/2+S.col*cell,-B/2,pw(S.cur)*cell,B)}
   x.save();x.beginPath();x.rect(-B/2,-B/2-(ang?0:cell*3),B,B+(ang?0:cell*3));x.clip();
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){const q=G[r][c];if(!q)continue;
@@ -203,7 +190,7 @@ function frame(t){
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){const m=M[r][c];if(!m||!G[r][c])continue;const a=-B/2+c*cell+3,b=-B/2+r*cell+3,e=cell-6;
     x.strokeStyle=m>1?'#bf7d0c':'#f6c445';x.lineWidth=m>1?5:4;x.beginPath();
     x.moveTo(a,b+k);x.lineTo(a,b);x.lineTo(a+k,b);x.moveTo(a+e-k,b);x.lineTo(a+e,b);x.lineTo(a+e,b+k);x.moveTo(a+e,b+e-k);x.lineTo(a+e,b+e);x.lineTo(a+e-k,b+e);x.moveTo(a+k,b+e);x.lineTo(a,b+e);x.lineTo(a,b+e-k);x.stroke()}
-  if(pre.l)for(const q of pre.l){const gx=-B/2+q.c*cell,gy=-B/2+q.r*cell;drawT({k:q.k},gx+cell/2,gy+cell/2,.92,.38+.2*pulse);x.strokeStyle=THEMES[skin].board?COL[q.k][2]:COL[q.k][1];x.lineWidth=2.5;x.setLineDash([5,4]);x.beginPath();x.roundRect(gx+3,gy+3,cell-6,cell-6,cell*.16);x.stroke();x.setLineDash([])}
+  if(pre.l)for(const q of pre.l){const gx=-B/2+q.c*cell,gy=-B/2+q.r*cell;drawT({k:q.k},gx+cell/2,gy+cell/2,.92,.38+.2*pulse);x.strokeStyle=COL[q.k][1];x.lineWidth=2.5;x.setLineDash([5,4]);x.beginPath();x.roundRect(gx+3,gy+3,cell-6,cell-6,cell*.16);x.stroke();x.setLineDash([])}
   for(const f of flash){f.t+=dt*3;const a=1-f.t;if(a<=0)continue;x.fillStyle=`rgba(255,255,255,${a*.9})`;const th=cell*a,fx=-B/2+(f.c+.5)*cell,fy=-B/2+(f.r+.5)*cell;
     if(f.k===KANDIL){x.fillStyle=`rgba(255,220,140,${a*.85})`;x.beginPath();x.roundRect(fx-cell*1.5,fy-cell*1.5,cell*3,cell*3,cell*.3);x.fill()}
     else if(f.k===MUHUR){x.strokeStyle=`rgba(255,255,255,${a})`;x.lineWidth=8*a;x.beginPath();x.arc(fx,fy,cell*(.5+f.t*5),0,7);x.stroke()}

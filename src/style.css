@@ -109,18 +109,10 @@ footer .need{animation:cu .7s infinite alternate}
 #card .bt{display:grid;gap:8px;margin-top:14px}
 #card .bt button{height:52px;border-radius:14px;background:#c9351f;color:#fff}
 #card .bt button.alt{background:var(--deep)}
-/* Gezegen tema: yıldızlı uzay, renkli bulutsular; çini süslemesi gizli */
-html:not([data-skin=cini]) #art{display:none}
-html[data-skin=gezegen]{--bg:#2a2f9f;--deep:#12164f}
-html[data-skin=gezegen] body{background:
-  radial-gradient(1.6px 1.6px at 22px 34px,#fff 50%,transparent 55%) 0 0/170px 170px,
-  radial-gradient(1.2px 1.2px at 96px 118px,#cfe3ff 50%,transparent 55%) 0 0/170px 170px,
-  radial-gradient(1px 1px at 140px 62px,#fff 50%,transparent 55%) 0 0/130px 130px,
-  radial-gradient(1.4px 1.4px at 60px 90px,#ffe8b0 50%,transparent 55%) 0 0/230px 230px,
-  radial-gradient(55% 40% at 85% 12%,rgba(255,61,154,.42),transparent 70%),
-  radial-gradient(50% 40% at 8% 78%,rgba(0,190,255,.34),transparent 70%),
-  radial-gradient(45% 35% at 60% 55%,rgba(150,70,255,.25),transparent 70%),
-  linear-gradient(180deg,#140c4a,#05061a);background-attachment:fixed}
+/* Canlı tema: mor gece zemini, çini süslemesi gizli */
+html[data-skin=canli]{--bg:#2b1677;--deep:#1a0c52}
+html[data-skin=canli] body{background:radial-gradient(120% 70% at 50% 0%,#5326c4 0%,#2b1677 50%,#150840 100%) fixed}
+html[data-skin=canli] #art{display:none}
 .skinb{margin-top:10px;height:44px;border-radius:22px;background:var(--deep);display:inline-flex;align-items:center;gap:8px;padding:0 16px 0 12px}
 .skinb svg{width:22px;height:22px}
 #card .themes{display:grid;gap:10px;margin-top:12px}
