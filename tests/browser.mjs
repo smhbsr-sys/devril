@@ -9,8 +9,7 @@ for(const f of['dist/devril.html','dist/web/index.html']){
   const pg=await browser.newPage({viewport:{width:390,height:800}}),errs=[];
   pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto('file://'+fileURLToPath(new URL('../'+f,import.meta.url)));
-  await pg.waitForSelector('#dlg.on');
-  while(await pg.evaluate('document.getElementById("dlg").classList.contains("on")'))await pg.click('#card .bt button');
+  await pg.waitForSelector('#dlg.on');await pg.click('#card .bt button');
   const idle=()=>pg.waitForFunction('!__t.busy',null,{timeout:20000});
   for(let i=0;i<8;i++){await pg.keyboard.press(i%2?'ArrowRight':'ArrowLeft');await pg.keyboard.press('ArrowDown');await idle();if(await pg.evaluate('__t.S.over'))break}
   await pg.evaluate('__t.useShf()');await idle();
