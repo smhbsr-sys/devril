@@ -65,6 +65,10 @@ function art(x,key,s){ // merkez 0,0, kenar s
     x.fillStyle='#fff';x.beginPath();x.arc(0,-.01,.45,0,7);x.fill();x.translate(0,-.01);
     for(let i=0;i<6;i++){x.fillStyle=COL[i%5][0];petal(x,i*Math.PI/3,.4,.17)}
     x.fillStyle='#f6c445';x.beginPath();for(let i=0;i<12;i++){const r=i%2?.09:.17,a=i*Math.PI/6;x.lineTo(Math.sin(a)*r,-Math.cos(a)*r)}x.fill();
+  }else if(key==='tilt'){
+    x.fillStyle='#17a3ad';x.beginPath();x.arc(0,0,.46,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=.09;x.lineCap=x.lineJoin='round';
+    x.beginPath();x.arc(0,.04,.26,Math.PI*1.05,Math.PI*1.95);x.stroke();x.beginPath();x.moveTo(.3,-.18);x.lineTo(.26,.0);x.lineTo(.08,-.06);x.stroke();
+    x.fillStyle='#fff';x.fillRect(-.24,.14,.48,.12);
   }else if(key==='coin'){
     x.fillStyle='#bf7d0c';x.beginPath();x.arc(0,.03,.44,0,7);x.fill();x.fillStyle='#f6c445';x.beginPath();x.arc(0,0,.42,0,7);x.fill();
     x.strokeStyle='#fff2c2';x.lineWidth=.05;x.beginPath();x.arc(0,0,.3,0,7);x.stroke();
@@ -109,6 +113,7 @@ const GICO={cup:CUP,stone:'s1',ice:'iceT',mark:'mark'};
 const gIcon=q=>q.t==='color'?q.k:GICO[q.t];
 const gText=q=>q.t==='color'?`${q.n} ${CNAME[q.k]} patlat`:q.t==='cup'?`${q.n} fincanı tepsinin dibine indir`:q.t==='stone'?`${q.n} kaya kır`:q.t==='ice'?'Bütün buzları kır':'Bütün altın kareleri temizle';
 const EXTRA={
+  3:['tilt','Tepsiyi çevir','Taşlar bir kenarda yığılı. Sola ya da Sağa çevir, yığın dibe yatsın. Yukarıdaki hedeflere böyle ulaşırsın. Çevirmek hamle saymaz.'],
   2:[KANDIL,'Özel taşlar','5 taşlık eşleşme kandil, 6 taşlık nazar, 7 ve fazlası mühür doğurur. Yanlarında patlama olunca etkinleşirler.'],
   4:['coin','Güçlendiriciler','Bölüm kazandıkça altın biriktir. Çekiç bir taşı kırar, karıştır desenleri yeniden dağıtır, hamle bitince 5 hamle daha alabilirsin.']};
 const INTRO={
@@ -265,6 +270,7 @@ function idle(){
   if(fz.length&&Math.min(...fz)<=3)a.push(`Fitil ${Math.min(...fz)} hamle sonra yanacak!`);
   if(S.D.wind)a.push(`Rüzgâr ${S.windN} hamle sonra ${S.windDir>0?'sağa':'sola'} çevirecek`);
   if(S.D.rain)a.push(S.rainN===1?'Bu hamleden sonra kaya yağacak':`${S.rainN} hamle sonra kaya yağacak`);
+  if(!a.length&&S.L===3&&S.used<6)a.push('Kenardaki yığını dibe yatırmak için tepsiyi Sola ya da Sağa çevir.');
   if(!a.length&&S.L<3&&S.used<4)a.push('Taşı sürükle ve bırak. Aynı desenden dördü birleşince patlar.');
   if(!a.length&&S.L<3&&S.used<8)a.push('Sıkışınca tepsiyi çevir, taşlar yeni zemine düşer.');
   msg(a.join(' · '))}

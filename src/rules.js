@@ -1,6 +1,6 @@
 // Devril oyun kuralları. Ekrandan bağımsızdır; tools/calibrate.js ve testler de bu dosyayı kullanır.
 // CAL: her bölüm için [tepsi düzeni, hamle sınırı, 3 yıldız sınırı, 2 yıldız sınırı]. tools/calibrate.js üretir.
-const CAL=/*CAL*/[[0,15,5,9],[0,15,5,10],[0,28,12,18],[0,22,10,13],[0,17,7,9],[0,13,4,8],[0,21,8,12],[1,9,2,3],[0,36,16,23],[0,33,19,24],[1,32,14,21],[1,23,9,15],[1,36,16,23],[0,21,8,17],[2,24,10,16],[5,30,13,19],[4,40,18,30],[4,32,14,22],[13,49,23,49],[3,57,30,43],[1,40,18,31],[3,26,11,20],[5,34,15,23],[2,38,17,24],[5,36,16,25],[3,31,14,21],[0,26,11,18],[0,37,19,25],[1,49,24,35],[0,47,27,36],[0,26,12,18],[0,14,5,9],[3,38,17,36],[2,20,8,13],[2,26,11,17],[0,34,15,30],[0,38,17,38],[0,17,10,12],[1,12,4,8],[1,54,34,47],[0,34,20,26],[0,41,22,32],[0,23,11,17],[0,40,24,31],[0,39,22,30],[0,30,17,23],[0,42,22,33],[0,23,13,17],[1,29,16,25],[0,41,25,38],[2,13,6,9],[0,16,8,12],[1,55,26,55],[3,38,19,30],[5,59,28,59],[1,30,15,24],[5,44,21,37],[0,20,11,18],[4,17,9,13],[4,49,23,49],[0,27,15,24],[1,40,23,40],[2,22,12,19],[1,44,29,44],[2,35,21,31],[0,38,23,33],[0,28,19,25],[4,29,16,23],[0,47,31,43],[11,50,35,50],[7,56,36,49],[3,53,29,53],[2,27,18,24],[2,46,28,46],[0,44,29,44],[1,70,47,70],[4,40,21,36],[0,29,15,29],[2,34,18,34],[0,37,28,37],[11,39,29,39],[0,26,16,25],[4,40,30,40],[1,51,28,51],[3,24,16,24],[4,47,30,47],[2,53,28,53],[4,50,38,50],[0,36,26,36],[0,59,40,59],[1,41,30,38],[1,36,29,36],[4,45,32,45],[1,41,32,41],[3,48,39,48],[0,37,28,37],[6,37,28,36],[7,25,18,25],[1,38,27,38],[1,44,38,44]]/*CALEND*/;
+const CAL=/*CAL*/[[0,13,5,9],[0,12,5,7],[0,25,12,18],[0,20,9,14],[0,14,7,9],[0,12,5,7],[0,16,7,11],[0,18,8,13],[0,20,13,14],[0,32,17,26],[0,28,14,23],[1,21,10,19],[2,35,18,29],[0,16,7,11],[0,11,4,8],[0,1,0,0],[2,23,11,14],[0,1,0,0],[1,33,17,33],[3,32,22,26],[0,20,13,16],[1,37,19,33],[1,6,2,3],[0,23,11,23],[1,30,15,22],[0,35,18,30],[2,22,12,16],[0,30,15,26],[1,48,31,41],[2,36,27,33],[0,12,6,9],[1,25,16,21],[3,30,18,25],[1,23,14,19],[2,24,13,20],[0,19,10,15],[0,38,20,37],[0,20,13,16],[0,25,15,21],[0,40,22,40],[0,28,14,24],[0,24,14,20],[0,24,15,24],[0,31,18,27],[0,17,11,15],[0,29,18,25],[1,27,18,23],[0,28,20,25],[0,16,11,14],[1,30,24,27],[2,23,12,20],[2,28,20,26],[5,34,23,29],[4,37,28,35],[5,37,28,37],[2,33,22,33],[2,16,9,14],[5,34,22,34],[2,28,19,25],[0,45,35,45],[0,21,13,21],[1,34,25,32],[1,45,33,44],[0,29,20,28],[2,32,19,32],[0,30,20,27],[0,29,23,29],[2,29,23,27],[0,37,27,37],[0,44,33,44],[0,44,36,44],[0,22,15,22],[0,15,10,15],[1,42,32,42],[0,39,29,39],[11,71,57,71],[1,42,35,42],[0,12,7,12],[2,42,30,42],[0,43,37,43],[0,23,19,23],[0,43,33,43],[1,36,30,36],[2,34,29,34],[0,23,17,23],[4,33,25,33],[0,36,30,36],[3,24,19,24],[0,36,31,36],[3,45,41,45],[1,39,34,39],[0,51,42,51],[3,28,24,28],[0,39,32,39],[1,9,7,9],[1,28,24,28],[0,36,32,36],[0,39,33,39],[0,27,23,27],[5,44,40,44]]/*CALEND*/;
 const R=(()=>{
 const N=9,NEED=4,NZ_AT=6,STONE=8,NAZAR=9,CUP=10,KANDIL=11,MUHUR=12,MAXT=3,TEVERY=18;
 const SPEC=t=>t&&(t.k===NAZAR||t.k===KANDIL||t.k===MUHUR);
@@ -87,15 +87,29 @@ function level(L,v){
   if(has('hard')&&(ch===4||r()<.35))D.rain=Math.max(5,8-Math.floor(d*3));
   if(ch===5||has('fuse')&&r()<.35){D.fuses=intro?1:ri(1,d>.7?2:1);D.fuse=Math.max(10,18-Math.floor(d*6))}
   if(ch===6||has('wind')&&r()<.4)D.wind=intro?6:ri(4,6);
-  // tepsi
-  const g=empty(null),M=empty(0),F=[];
-  for(let y=N-D.rows;y<N;y++)for(let c=0;c<N;c++){let n=0;do g[y][c]=mk(ri(0,D.colors-1));while(groups(g).length&&++n<50);F.push([y,c])}
-  const take=f=>{for(let i=0;i<80;i++){const [y,c]=F[ri(0,F.length-1)];if(f(g[y][c],y))return[y,c]}return null};
-  let n=0;for(let i=0;i<D.stones;i++){const p=take(t=>t.k<5);if(p){g[p[0]][p[1]]=mk(STONE,{hp:r()<D.hard?2:1});n++}}D.stones=n;
-  for(let i=0;i<D.ice;i++){const p=take(t=>t.k<5&&!t.ice);if(p)g[p[0]][p[1]].ice=1}
-  for(let i=0;i<D.fuses;i++){const p=take((t,y)=>t.k<5&&!t.ice&&!t.f&&y===N-D.rows);if(p)g[p[0]][p[1]].f=D.fuse}
-  const cs=[1,2,3,4,5,6,7];for(let i=0;i<D.cups;i++){const c=cs.splice(ri(0,cs.length-1),1)[0],y=N-D.rows+(i%2&&D.rows>3?1:0);g[y][c]=mk(CUP)}
-  let m=0;for(let i=0;i<300&&m<D.marks;i++){const y=ri(N-5,N-1),c=ri(1,4);if(M[y][c])continue;M[y][c]=M[y][N-1-c]=L>=71&&r()<.3?2:1;m+=c===4?1:2}
+  // Tepsi düzeni: 'alt' alttan dolu; 'duvar' bir kenarda yüksek yığın; 'kule' iki yüksek kule.
+  // Duvar ve kulede hedefler yukarıda durur; onlara ulaşmanın asıl yolu tepsiyi çevirmektir.
+  D.lay=L===3?'duvar':L>=8&&r()<Math.min(.75,.35+d*.5)?(r()<.6?'duvar':'kule'):'alt';
+  if(D.lay!=='alt')D.tilt=Math.max(D.tilt,2);
+  const g=empty(null),M=empty(0),F=[],U=[];   // F: dolu kareler; U: yığınların üst kısmı
+  const fill=(y,c)=>{let n=0;do g[y][c]=mk(ri(0,D.colors-1));while(groups(g).length&&++n<50);F.push([y,c])};
+  if(D.lay==='alt'){for(let y=N-D.rows;y<N;y++)for(let c=0;c<N;c++)fill(y,c)}
+  else{
+    const h=L===3?6:ri(6,7);let cols;
+    if(D.lay==='duvar'){const w=L<20?2:3,left=r()<.5;cols=[...Array(w).keys()].map(i=>left?i:N-1-i)}
+    else cols=r()<.5?[1,2,6,7]:[0,1,7,8];
+    for(let c=0;c<N;c++)fill(N-1,c);
+    for(const c of cols)for(let y=N-2;y>=N-h;y--){fill(y,c);if(y<=N-4)U.push([y,c])}}
+  const take=(f,P=F)=>{for(let i=0;i<80;i++){const [y,c]=P[ri(0,P.length-1)];if(f(g[y][c],y,c))return[y,c]}return null};
+  const G=U.length?U:F,gk=k=>kinds.includes(k);
+  let n=0;for(let i=0;i<D.stones;i++){const p=take(t=>t.k<5,gk('stone')?G:F);if(p){g[p[0]][p[1]]=mk(STONE,{hp:r()<D.hard?2:1});n++}}D.stones=n;
+  for(let i=0;i<D.ice;i++){const p=take(t=>t.k<5&&!t.ice,gk('ice')?G:F);if(p)g[p[0]][p[1]].ice=1}
+  for(let i=0;i<D.fuses;i++){const p=take((t,y,c)=>t.k<5&&!t.ice&&!t.f&&(!y||!g[y-1][c]));if(p)g[p[0]][p[1]].f=D.fuse}
+  if(D.lay==='alt'){const cs=[1,2,3,4,5,6,7];for(let i=0;i<D.cups;i++){const c=cs.splice(ri(0,cs.length-1),1)[0],y=N-D.rows+(i%2&&D.rows>3?1:0);g[y][c]=mk(CUP)}}
+  else{let k=0;for(let i=0;i<D.cups;i++){const p=take(t=>t.k<5&&!t.ice&&!t.f,U);if(p){g[p[0]][p[1]]=mk(CUP);k++}}D.cups=k}
+  let m=0;
+  if(D.lay==='alt'){for(let i=0;i<300&&m<D.marks;i++){const y=ri(N-5,N-1),c=ri(1,4);if(M[y][c])continue;M[y][c]=M[y][N-1-c]=L>=71&&r()<.3?2:1;m+=c===4?1:2}}
+  else{const P=[...U,...F.filter(([y])=>y===N-1)];for(let i=0;i<300&&m<Math.min(D.marks,P.length);i++){const [y,c]=P[ri(0,P.length-1)];if(M[y][c])continue;M[y][c]=L>=71&&r()<.3?2:1;m++}}
   if(kinds.includes('stone'))D.goals.push({t:'stone',n:D.stones});
   if(D.cups)D.goals.push({t:'cup',n:D.cups});
   if(kinds.includes('ice'))D.goals.push({t:'ice'});

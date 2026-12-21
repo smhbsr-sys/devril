@@ -32,6 +32,8 @@ Hazır dosyalar **[Releases](../../releases/latest)** sayfasında:
 
 Güçlendiriciler bölüm kazandıkça gelen altınla alınır: **çekiç** (30) bir taşı kırar, **karıştır** (40) desenleri yeniden dağıtır, **+5 hamle** (60) hamle bitince çıkar.
 
+**Tepsi düzenleri:** 8. bölümden sonra bölümlerin çoğu, taşların bir kenarda yüksek bir *duvar* ya da iki yüksek *kule* halinde yığıldığı bir tepsiyle başlar. Hedefler bu yığınların üstündedir; onlara ulaşmanın yolu tepsiyi doğru yöne çevirmektir. Bu bölümlere 2 çevirme hakkıyla başlanır. 3. bölüm çevirmeyi öğretir.
+
 | Bölüm | Engel | Ne yapar |
 |---|---|---|
 | 6 | Kaya | Eşleşmez, yanında patlama olunca kırılır |
@@ -89,9 +91,10 @@ Kurallarda ya da bölüm üretiminde bir şey değiştirirsen hamle sınırları
 node tools/calibrate.js                        # sonuçları göster
 node tools/calibrate.js --write                # src/rules.js içindeki CAL dizisine yaz
 node tools/calibrate.js --only 19,70 --variants 14 --write   # yalnızca bazı bölümler
+node tools/calibrate.js --only 17 --variant 2 --write          # bir bölümde belirli tepsi düzenini kullan
 ```
 
-Bot her bölümü 24 kez oynar. Hamle sınırı, botun 1. bölümde yaklaşık %97, 100. bölümde %60 kazanacağı şekilde, insan oyuncu için biraz pay bırakılarak seçilir. Bot güçlendirici kullanmaz.
+Bot her bölümü 24 kez oynar. Hamle sınırı, tepsiyi çeviren botun 1. bölümde yaklaşık %93, 100. bölümde %50 kazanacağı şekilde, insan oyuncu için biraz pay bırakılarak seçilir. Araç ayrıca aynı sınırda tepsiyi yalnızca sıkışınca çeviren bir botu oynatır ve iki botun kazanma oranını yazar; böylece çevirmenin ne kadar gerektiği görülür. Bot güçlendirici kullanmaz.
 
 ### Android
 
